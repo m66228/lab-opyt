@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Равнодействующая сила. Сложение сил. Сила трения — Физика 7 — 3D-Лаборатория „Опыт“</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <!-- Общий скрытый набор SVG-иконок -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M9 3h6"/>
+      <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="icon-physics" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.6"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+    </symbol>
+    <symbol id="icon-chemistry" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.2"/>
+      <circle cx="6.5" cy="16.5" r="2.2"/>
+      <circle cx="17.5" cy="16.5" r="2.2"/>
+      <path d="M10.9 7.9L7.6 14.6"/>
+      <path d="M13.1 7.9l3.3 6.7"/>
+      <path d="M8.7 16.5h6.6"/>
+    </symbol>
+    <symbol id="icon-informatics" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24">
+      <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+      <path d="M12 12l8-5"/>
+      <path d="M12 12v9.5"/>
+      <path d="M12 12L4 7"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"/>
+      <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">
+        <svg class="icon icon-logo" aria-hidden="true"><use href="#icon-logo"/></svg>
+        <span>3D-Лаборатория „Опыт“</span>
+      </a>
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+        <a href="../../physics/index.html" class="nav-link active" aria-current="page">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Физика</span>
+        </a>
+        <a href="../../chemistry/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-chemistry"/></svg>
+          <span>Химия</span>
+        </a>
+        <a href="../../informatics/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
+          <span>Информатика</span>
+        </a>
+        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
+          <span>3D-Песочница</span>
+        </a>
+        <a href="../../settings.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основное содержимое -->
+  <main>
+    <div class="container">
+      <a class="topic-back" href="index.html">
+        <svg class="icon icon-btn" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        <span>Физика · 7 класс</span>
+      </a>
+
+      <div class="page-header">
+        <h1>
+          <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Равнодействующая сила. Сложение сил. Сила трения</span>
+        </h1>
+        <p>§26–27 · Как складывать силы и от чего зависит трение</p>
+      </div>
+
+      <!-- 3D-сцена и параметры -->
+      <div class="topic-layout">
+        <section class="panel">
+          <h2 class="panel-title">3D-лаборатория: брусок, силы и трение</h2>
+          <div class="lab-stage" id="scene3d" aria-label="3D-модель: брусок на поверхности, силы направлены вдоль одной прямой"></div>
+          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Силы и поверхность</h2>
+          <div class="control-row">
+            <label for="force1Range">Сила F₁ вправо</label>
+            <output id="force1Out" for="force1Range">20 Н</output>
+            <input id="force1Range" type="range" min="0" max="100" step="1" value="20">
+          </div>
+          <div class="control-row">
+            <label for="force2Range">Сила F₂ влево</label>
+            <output id="force2Out" for="force2Range">8 Н</output>
+            <input id="force2Range" type="range" min="0" max="100" step="1" value="8">
+          </div>
+          <div class="control-row">
+            <label for="surfaceSelect">Поверхность</label>
+            <select id="surfaceSelect">
+              <option value="ice">Лёд (μ = 0,05)</option>
+              <option value="wood">Дерево (μ = 0,3)</option>
+              <option value="asphalt">Асфальт (μ = 0,7)</option>
+            </select>
+          </div>
+          <p class="panel-note">Масса бруска m = 10 кг, значит сила нормального давления N = m · g = 100 Н. Сила трения скольжения Fтр = μ · N.</p>
+        </section>
+      </div>
+
+      <!-- График и живой расчёт -->
+      <div class="topic-layout topic-block">
+        <section class="panel">
+          <h2 class="panel-title">График: сила трения Fтр от силы давления N</h2>
+          <div class="graph-wrap">
+            <canvas id="graphFriction" aria-label="График зависимости силы трения скольжения от силы нормального давления"></canvas>
+          </div>
+          <p class="panel-note">Сила трения прямо пропорциональна силе нормального давления: Fтр = μ · N. Наклон прямой определяется коэффициентом трения μ.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Живой расчёт</h2>
+          <div class="formula-list" aria-live="polite">
+            <div class="formula-line">
+              <span>Равнодействующая F₁ и F₂: F = F₁ − F₂</span>
+              <strong id="fResultant">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Направление равнодействующей</span>
+              <strong id="fDirection">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Сила давления N = m · g</span>
+              <strong id="fNormal">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Сила трения Fтр = μ · N</span>
+              <strong id="fFriction">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Сдвинется ли брусок с места</span>
+              <strong id="fMotion">—</strong>
+            </div>
+          </div>
+
+          <div class="formula-list formula-list--spaced">
+            <div class="formula-line is-note">Fравн = F₁ − F₂, если силы направлены в противоположные стороны</div>
+            <div class="formula-line is-note">Fтр = μ · N — сила трения скольжения</div>
+            <div class="formula-line is-note">μ — коэффициент трения, безразмерная величина</div>
+            <div class="formula-line is-note">Трение зависит от материалов и шероховатости поверхностей</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Главный вывод -->
+      <section class="panel topic-block">
+        <h2 class="panel-title">Главный вывод</h2>
+        <div class="conclusion">
+          <p><strong>Равнодействующая сила</strong> — сила, которая заменяет действие нескольких сил и даёт тот же результат. Если силы направлены в одну сторону, их модули складывают; если в противоположные — вычитают из большей меньшую.</p>
+          <p><strong>Сила трения</strong> возникает при соприкосновении тел и направлена против движения. Силу трения скольжения находят по формуле Fтр = μ · N, где μ — коэффициент трения, N — сила нормального давления.</p>
+          <p>Пока приложенная сила (равнодействующая) меньше силы трения скольжения, тело остаётся в покое: его удерживает трение покоя. Трение можно увеличить (шероховатость, вес) или уменьшить (смазка, гладкие поверхности).</p>
+        </div>
+      </section>
+
+      <!-- Пример решения задачи -->
+      <section class="panel topic-block">
+        <div class="solution-head">
+          <h2 class="panel-title">Пример решения задачи</h2>
+          <button type="button" class="btn btn-secondary" id="solutionToggle" aria-expanded="false" aria-controls="solutionBody">Показать решение</button>
+        </div>
+        <p class="solution-problem">Задача: на тело действуют силы F₁ = 20 Н вправо и F₂ = 8 Н влево. Масса тела 5 кг, оно лежит на поверхности с коэффициентом трения μ = 0,3. Найдите равнодействующую сил F₁ и F₂, силу трения и объясните, сдвинется ли тело. g = 10 м/с².</p>
+        <div class="solution-body" id="solutionBody">
+          <ol class="solution-steps">
+            <li>Равнодействующая двух сил направлена вправо: F = F₁ − F₂ = 20 − 8 = <strong>12 Н</strong>.</li>
+            <li>Сила давления: N = m · g = 5 · 10 = 50 Н.</li>
+            <li>Сила трения скольжения: Fтр = μ · N = 0,3 · 50 = <strong>15 Н</strong>.</li>
+            <li>Равнодействующая 12 Н меньше силы трения 15 Н, поэтому тело остаётся в покое.</li>
+            <li>Сила трения покоя в этом случае равна 12 Н и уравновешивает приложенную силу.</li>
+          </ol>
+          <div class="solution-answer">Ответ: F = 12 Н вправо; Fтр = 15 Н; тело не сдвинется с места.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 3D-Лаборатория „Опыт“
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../../script.js"></script>
+  <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/physics-7-resultant-friction.js"></script>
+</body>
+</html>

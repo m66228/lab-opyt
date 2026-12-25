@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Примеры решения задач по всему 7 классу — Физика 7 — 3D-Лаборатория „Опыт“</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <!-- Общий скрытый набор SVG-иконок -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M9 3h6"/>
+      <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="icon-physics" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.6"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+    </symbol>
+    <symbol id="icon-chemistry" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.2"/>
+      <circle cx="6.5" cy="16.5" r="2.2"/>
+      <circle cx="17.5" cy="16.5" r="2.2"/>
+      <path d="M10.9 7.9L7.6 14.6"/>
+      <path d="M13.1 7.9l3.3 6.7"/>
+      <path d="M8.7 16.5h6.6"/>
+    </symbol>
+    <symbol id="icon-informatics" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24">
+      <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+      <path d="M12 12l8-5"/>
+      <path d="M12 12v9.5"/>
+      <path d="M12 12L4 7"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"/>
+      <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">
+        <svg class="icon icon-logo" aria-hidden="true"><use href="#icon-logo"/></svg>
+        <span>3D-Лаборатория „Опыт“</span>
+      </a>
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+        <a href="../../physics/index.html" class="nav-link active" aria-current="page">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Физика</span>
+        </a>
+        <a href="../../chemistry/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-chemistry"/></svg>
+          <span>Химия</span>
+        </a>
+        <a href="../../informatics/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
+          <span>Информатика</span>
+        </a>
+        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
+          <span>3D-Песочница</span>
+        </a>
+        <a href="../../settings.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основное содержимое -->
+  <main>
+    <div class="container">
+      <a class="topic-back" href="index.html">
+        <svg class="icon icon-btn" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        <span>Физика · 7 класс</span>
+      </a>
+
+      <div class="page-header">
+        <h1>
+          <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Примеры решения задач по всему 7 классу</span>
+        </h1>
+        <p>Задачи · Повторение формул курса 7 класса</p>
+      </div>
+
+      <!-- 3D-сцена и параметры -->
+      <div class="topic-layout">
+        <section class="panel">
+          <h2 class="panel-title">3D-лаборатория: модель к выбранной задаче</h2>
+          <div class="lab-stage" id="scene3d" aria-label="3D-модель: предметы для задач по скорости, плотности, давлению и работе"></div>
+          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Тип задачи и данные</h2>
+          <div class="control-row">
+            <label for="problemSelect">Тип задачи</label>
+            <select id="problemSelect">
+              <option value="speed">Скорость: v = s / t</option>
+              <option value="density">Плотность: ρ = m / V</option>
+              <option value="pressure">Давление: p = F / S</option>
+              <option value="work">Работа и мощность: A = F · s, N = A / t</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="aRange" id="aLabel">Путь s, км</label>
+            <output id="aOut" for="aRange">120 км</output>
+            <input id="aRange" type="range" min="10" max="600" step="10" value="120">
+          </div>
+          <div class="control-row">
+            <label for="bRange" id="bLabel">Время t, ч</label>
+            <output id="bOut" for="bRange">2 ч</output>
+            <input id="bRange" type="range" min="1" max="10" step="1" value="2">
+          </div>
+          <p class="panel-note">Выберите тип задачи, затем двигайте ползунки. Ниже сразу появятся формула, подстановка и ответ. Для задачи о работе время подъёма принято равным 10 с.</p>
+        </section>
+      </div>
+
+      <!-- График и живой расчёт -->
+      <div class="topic-layout topic-block">
+        <section class="panel">
+          <h2 class="panel-title">График: зависимость ответа от второго параметра</h2>
+          <div class="graph-wrap">
+            <canvas id="graphTasks" aria-label="График зависимости искомой величины от второго параметра задачи"></canvas>
+          </div>
+          <p class="panel-note">При постоянном первом параметре искомая величина линейно зависит от второго параметра. Точка показывает выбранные значения.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Живой расчёт</h2>
+          <div class="formula-list" aria-live="polite">
+            <div class="formula-line">
+              <span>Первый параметр</span>
+              <strong id="fParamA">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Второй параметр</span>
+              <strong id="fParamB">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Формула и подстановка</span>
+              <strong id="fFormula">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Ответ</span>
+              <strong id="fAnswer">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Дополнительно</span>
+              <strong id="fExtra">—</strong>
+            </div>
+          </div>
+
+          <div class="formula-list formula-list--spaced">
+            <div class="formula-line is-note">v = s / t; ρ = m / V; p = F / S</div>
+            <div class="formula-line is-note">A = F · s; N = A / t; 1 г/см³ = 1000 кг/м³</div>
+            <div class="formula-line is-note">1 кПа = 1000 Па; 1 км/ч = 1000 м / 3600 с</div>
+            <div class="formula-line is-note">Перед подстановкой переводите единицы в СИ</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Главный вывод -->
+      <section class="panel topic-block">
+        <h2 class="panel-title">Главный вывод</h2>
+        <div class="conclusion">
+          <p>Решение задачи состоит из шагов: записать условие и перевести единицы в СИ, записать формулу, выразить неизвестную величину, подставить числа и проверить единицы ответа.</p>
+          <p>Главные формулы 7 класса: v = s / t; ρ = m / V; F = m · g; p = F / S; p = ρ · g · h; A = F · s; N = A / t; Eп = m · g · h; Eк = m · v² / 2; F₁ · l₁ = F₂ · l₂.</p>
+          <p>Если единицы не переведены в СИ, ответ часто получается неверным. Всегда проверяйте, в каких единицах подставлены числа и в каких получен ответ.</p>
+        </div>
+      </section>
+
+      <!-- Пример решения задачи -->
+      <section class="panel topic-block">
+        <div class="solution-head">
+          <h2 class="panel-title">Пример решения задачи</h2>
+          <button type="button" class="btn btn-secondary" id="solutionToggle" aria-expanded="false" aria-controls="solutionBody">Показать решение</button>
+        </div>
+        <p class="solution-problem">Примеры: 1) автомобиль прошёл 120 км за 2 ч; 2) тело объёмом 200 см³ имеет массу 1,6 кг; 3) сила 100 Н действует на площадь 0,0025 м²; 4) груз поднимают силой 100 Н на высоту 5 м за 10 с. Найдите скорость, плотность, давление, работу и мощность.</p>
+        <div class="solution-body" id="solutionBody">
+          <ol class="solution-steps">
+            <li>Скорость: v = s / t = 120 / 2 = <strong>60 км/ч</strong> (≈ 16,7 м/с).</li>
+            <li>Плотность: m = 1,6 кг = 1600 г; ρ = m / V = 1600 / 200 = <strong>8 г/см³</strong> = 8000 кг/м³.</li>
+            <li>Давление: p = F / S = 100 / 0,0025 = <strong>40 000 Па</strong> = 40 кПа.</li>
+            <li>Работа: A = F · s = 100 · 5 = <strong>500 Дж</strong>.</li>
+            <li>Мощность: N = A / t = 500 / 10 = <strong>50 Вт</strong>.</li>
+          </ol>
+          <div class="solution-answer">Ответ: v = 60 км/ч; ρ = 8 г/см³; p = 40 кПа; A = 500 Дж; N = 50 Вт.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 3D-Лаборатория „Опыт“
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../../script.js"></script>
+  <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/physics-7-tasks.js"></script>
+</body>
+</html>
