@@ -1,0 +1,1254 @@
+/* ==========================================================================
+   Единый файл стилей для сайта «3D-Лаборатория „Опыт“»
+   Включает плавные анимации, базовую светлую/тёмную и сезонные темы
+   ========================================================================== */
+
+/* Базовые CSS-переменные для светлой темы (по умолчанию) */
+:root {
+  --bg-page: #f8fafc;
+  --bg-gradient: none;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --bg-placeholder: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-color: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-glow: rgba(79, 70, 229, 0.25);
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --success-bg: #ecfdf5;
+  --success-text: #065f46;
+  --success-border: #a7f3d0;
+  --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 20px 35px -8px rgba(15, 23, 42, 0.16), 0 0 20px var(--accent-glow);
+  --shadow-header: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --transition-speed: 0.2s;
+  --theme-transition: 0.3s;
+}
+
+/* Переменные для тёмной темы (класс .dark на элементе body) */
+body.dark {
+  --bg-page: #0f172a;
+  --bg-gradient: none;
+  --bg-surface: #1e293b;
+  --bg-surface-muted: #273549;
+  --bg-placeholder: #334155;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-soft: rgba(129, 140, 248, 0.16);
+  --accent-glow: rgba(129, 140, 248, 0.32);
+  --accent-text: #0f172a;
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --success-text: #6ee7b7;
+  --success-border: rgba(16, 185, 129, 0.35);
+  --shadow-card: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 22px 40px -8px rgba(0, 0, 0, 0.6), 0 0 24px var(--accent-glow);
+  --shadow-header: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   Сезонные темы (классы на body, сочетаются со светлой и тёмной темой)
+   ========================================================================== */
+
+/* Базовая тема (явно выделенный класс) */
+body.theme-default {
+  /* Использует базовые значения :root или body.dark */
+}
+
+/* Новый год */
+body.theme-newyear {
+  --bg-page: #f0f7ff;
+  --bg-gradient: linear-gradient(180deg, #eff6ff 0%, #f8fafc 55%, #fff1f2 100%);
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-soft: #ffe4e6;
+  --accent-glow: rgba(225, 29, 72, 0.28);
+  --accent-text: #ffffff;
+}
+
+body.dark.theme-newyear {
+  --bg-page: #0f172a;
+  --bg-gradient: linear-gradient(180deg, #0f172a 0%, #172033 65%, #231424 100%);
+  --accent: #e11d48;
+  --accent-hover: #f43f5e;
+  --accent-soft: rgba(225, 29, 72, 0.2);
+  --accent-glow: rgba(225, 29, 72, 0.4);
+  --accent-text: #ffffff;
+}
+
+/* Хэллоуин (тёмно-фиолетовая атмосфера) */
+body.theme-halloween {
+  --bg-page: #1b102d;
+  --bg-gradient: radial-gradient(circle at top right, #311b52 0%, #1b102d 55%, #120920 100%);
+  --bg-surface: #261740;
+  --bg-surface-muted: #322052;
+  --bg-placeholder: #3b2761;
+  --text-main: #f3e8ff;
+  --text-muted: #c4b5fd;
+  --border-color: #442c6e;
+  --accent: #f97316;
+  --accent-hover: #ea580c;
+  --accent-soft: rgba(249, 115, 22, 0.2);
+  --accent-glow: rgba(249, 115, 22, 0.38);
+  --accent-text: #ffffff;
+  --shadow-card: 0 12px 28px -6px rgba(9, 4, 18, 0.55);
+  --shadow-card-hover: 0 22px 40px -8px rgba(9, 4, 18, 0.7), 0 0 24px var(--accent-glow);
+  --shadow-header: 0 1px 4px rgba(9, 4, 18, 0.45);
+}
+
+body.dark.theme-halloween {
+  --bg-page: #0f172a;
+  --bg-gradient: radial-gradient(circle at top right, #23123f 0%, #130b24 55%, #0f172a 100%);
+  --bg-surface: #1e293b;
+  --bg-surface-muted: #292242;
+  --border-color: #3b2d5e;
+  --accent: #f97316;
+  --accent-hover: #fb923c;
+  --accent-soft: rgba(249, 115, 22, 0.2);
+  --accent-glow: rgba(249, 115, 22, 0.4);
+  --accent-text: #0f172a;
+}
+
+/* Весна */
+body.theme-spring {
+  --bg-page: #fdf2f8;
+  --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f8fafc 48%, #ecfdf5 100%);
+  --accent: #ec4899;
+  --accent-hover: #db2777;
+  --accent-soft: #fce7f3;
+  --accent-glow: rgba(236, 72, 153, 0.26);
+  --accent-text: #ffffff;
+}
+
+body.dark.theme-spring {
+  --bg-page: #0f172a;
+  --bg-gradient: linear-gradient(135deg, #241428 0%, #0f172a 52%, #0e221e 100%);
+  --accent: #ec4899;
+  --accent-hover: #f472b6;
+  --accent-soft: rgba(236, 72, 153, 0.2);
+  --accent-glow: rgba(236, 72, 153, 0.38);
+  --accent-text: #ffffff;
+}
+
+/* Лето */
+body.theme-summer {
+  --bg-page: #f0f9ff;
+  --bg-gradient: linear-gradient(135deg, #fefce8 0%, #f0f9ff 55%, #e0f2fe 100%);
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-soft: #e0f2fe;
+  --accent-glow: rgba(14, 165, 233, 0.28);
+  --accent-text: #ffffff;
+}
+
+body.dark.theme-summer {
+  --bg-page: #0f172a;
+  --bg-gradient: linear-gradient(135deg, #1f1e14 0%, #0f172a 52%, #0b2236 100%);
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-soft: rgba(14, 165, 233, 0.2);
+  --accent-glow: rgba(14, 165, 233, 0.4);
+  --accent-text: #0f172a;
+}
+
+/* Осень */
+body.theme-autumn {
+  --bg-page: #fffbeb;
+  --bg-gradient: linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #ffedd5 100%);
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-soft: #fef3c7;
+  --accent-glow: rgba(217, 119, 6, 0.28);
+  --accent-text: #ffffff;
+}
+
+body.dark.theme-autumn {
+  --bg-page: #0f172a;
+  --bg-gradient: linear-gradient(135deg, #24170c 0%, #0f172a 55%, #26150c 100%);
+  --accent: #d97706;
+  --accent-hover: #f59e0b;
+  --accent-soft: rgba(217, 119, 6, 0.2);
+  --accent-glow: rgba(217, 119, 6, 0.4);
+  --accent-text: #0f172a;
+}
+
+/* ==========================================================================
+   Ключевые кадры анимаций
+   ========================================================================== */
+
+/* Появление основного содержимого страницы */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Появление карточек тем с лёгким смещением */
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Падение снежинок (Новый год) */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(28px, 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Плавное покачивание (Хэллоуин, Весна) */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+/* Падение лепестков и осенних листьев */
+@keyframes leafFall {
+  0% {
+    transform: translate3d(-15px, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(25px, 50vh, 0) rotate(140deg);
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-20px, 108vh, 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+/* Лёгкое летнее мерцание */
+@keyframes summerShimmer {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.25);
+  }
+}
+
+/* Полное отключение анимаций при классе .no-animations на body */
+body.no-animations,
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+body.no-animations .seasonal-effects {
+  display: none !important;
+}
+
+/* Сброс и базовые правила */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background-color: var(--bg-page);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  line-height: 1.6;
+  transition: background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Контейнер для выравнивания контента */
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ==========================================================================
+   Контейнер сезонных эффектов (не перекрывает текст, pointer-events: none)
+   ========================================================================== */
+.seasonal-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.snowflakes,
+.seasonal-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Снежинки для Нового года */
+.snowflake {
+  position: absolute;
+  top: -8vh;
+  width: 18px;
+  height: 18px;
+  color: #93c5fd;
+  opacity: 0;
+  animation: snowfall linear infinite;
+  will-change: transform, opacity;
+}
+
+.snowflake svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.dark .snowflake {
+  color: #e0f2fe;
+}
+
+/* Силуэты Хэллоуина */
+.halloween-item {
+  position: absolute;
+  color: rgba(249, 115, 22, 0.24);
+  opacity: 0.75;
+  animation: float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.halloween-item svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+}
+
+/* Лепестки для Весны */
+.spring-petal {
+  position: absolute;
+  top: -8vh;
+  width: 14px;
+  height: 10px;
+  border-radius: 75% 25% 70% 30%;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.45), rgba(244, 114, 182, 0.25));
+  opacity: 0;
+  animation: leafFall linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Солнечные блики для Лета */
+.summer-spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.65) 0%, rgba(14, 165, 233, 0.2) 60%, transparent 100%);
+  animation: summerShimmer ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Листья для Осени */
+.autumn-leaf {
+  position: absolute;
+  top: -8vh;
+  width: 20px;
+  height: 20px;
+  color: rgba(217, 119, 6, 0.55);
+  opacity: 0;
+  animation: leafFall linear infinite;
+  will-change: transform, opacity;
+}
+
+.autumn-leaf svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: rgba(217, 119, 6, 0.12);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================================
+   Векторные SVG-иконки (единый линейный стиль)
+   ========================================================================== */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: color var(--transition-speed) ease, transform var(--transition-speed) ease;
+}
+
+.icon-logo {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+}
+
+.icon-nav {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-title {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.icon-card {
+  width: 30px;
+  height: 30px;
+}
+
+.icon-placeholder {
+  width: 52px;
+  height: 52px;
+}
+
+/* ==========================================================================
+   Шапка сайта и навигация
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-header);
+  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 70px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  transition: color var(--transition-speed) ease;
+}
+
+.logo:hover {
+  color: var(--accent);
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease, transform var(--transition-speed) ease;
+}
+
+/* Плавное подчёркивание ссылок шапки при наведении */
+.nav-link:not(.nav-link--sandbox)::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--transition-speed) ease;
+}
+
+.nav-link:not(.nav-link--sandbox):hover::after,
+.nav-link:not(.nav-link--sandbox).active::after {
+  transform: scaleX(1);
+}
+
+.nav-link:hover {
+  color: var(--text-main);
+  background-color: var(--bg-surface-muted);
+}
+
+.nav-link.active {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Выделенная кнопка 3D-Песочницы в шапке */
+.nav-link--sandbox {
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.nav-link--sandbox:hover {
+  background-color: var(--accent-hover);
+  color: var(--accent-text);
+  transform: scale(1.03);
+}
+
+.nav-link--sandbox:active {
+  transform: scale(0.98);
+}
+
+.nav-link--sandbox.active {
+  background-color: var(--accent-hover);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Кнопка-бургер для мобильной версии */
+.burger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+}
+
+.burger-line {
+  width: 20px;
+  height: 2px;
+  background-color: var(--text-main);
+  border-radius: 2px;
+  transition: transform var(--transition-speed) ease, opacity var(--transition-speed) ease;
+}
+
+.burger-btn.is-open .burger-line:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.burger-btn.is-open .burger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.burger-btn.is-open .burger-line:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* ==========================================================================
+   Основной контент (появление fade-in при загрузке)
+   ========================================================================== */
+main {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  padding: 40px 0 64px;
+  animation: pageFadeIn 0.4s ease-out both;
+}
+
+/* Герой-блок */
+.hero {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 48px 40px;
+  margin-bottom: 40px;
+  text-align: center;
+  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  max-width: 680px;
+  margin: 0 auto 28px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Кнопки с эффектом наведения и нажатия */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 18px -6px var(--accent-glow);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface-muted);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--border-color);
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.22);
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+  box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.35);
+}
+
+/* Заголовки секций и страниц */
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.section-desc {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.page-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+/* Сетка карточек */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* Карточка предмета и общая карточка */
+.card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+/* Цветная верхняя акцентная полоска карточки предмета */
+.subject-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  opacity: 0.85;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+.subject-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.subject-card:hover::before {
+  opacity: 1;
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.card-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background-color: var(--bg-surface-muted);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.subject-card:hover .card-icon {
+  transform: scale(1.06);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.card-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-muted);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.card-link-hint {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.card-link-hint .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.subject-card:hover .card-link-hint .icon {
+  transform: translateX(3px);
+}
+
+/* Сетка тем-заглушек на страницах предметов со stagger-появлением */
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.topic-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: default;
+  animation: cardFadeUp 0.38s ease-out both;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.topic-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Поочерёдная задержка (stagger 0.05s) для карточек тем */
+.topic-card:nth-child(1) { animation-delay: 0.05s; }
+.topic-card:nth-child(2) { animation-delay: 0.10s; }
+.topic-card:nth-child(3) { animation-delay: 0.15s; }
+.topic-card:nth-child(4) { animation-delay: 0.20s; }
+.topic-card:nth-child(5) { animation-delay: 0.25s; }
+.topic-card:nth-child(6) { animation-delay: 0.30s; }
+.topic-card:nth-child(7) { animation-delay: 0.35s; }
+.topic-card:nth-child(8) { animation-delay: 0.40s; }
+.topic-card:nth-child(9) { animation-delay: 0.45s; }
+.topic-card:nth-child(10) { animation-delay: 0.50s; }
+.topic-card:nth-child(11) { animation-delay: 0.55s; }
+.topic-card:nth-child(12) { animation-delay: 0.60s; }
+
+.topic-grade {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.topic-title {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.topic-status {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Баннер «Собери свою науку в 3D» */
+.cta-banner {
+  margin-top: 40px;
+  padding: 36px 32px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: #ffffff;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  transition: background var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+body.dark .cta-banner {
+  color: var(--accent-text);
+}
+
+.cta-banner h2 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+}
+
+.cta-banner p {
+  margin: 0;
+  opacity: 0.92;
+}
+
+.cta-banner .btn-banner {
+  background-color: #ffffff;
+  color: #1e1b4b;
+  white-space: nowrap;
+}
+
+.cta-banner .btn-banner:hover {
+  background-color: #f8fafc;
+}
+
+/* Страница 3D-Песочницы (заглушка) */
+.sandbox-placeholder {
+  width: 100%;
+  min-height: 380px;
+  background-color: var(--bg-placeholder);
+  border: 2px dashed var(--text-muted);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  color: var(--text-muted);
+  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.sandbox-placeholder-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--text-muted);
+}
+
+.sandbox-placeholder-text {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Страница настроек */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 720px;
+}
+
+.setting-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.setting-info h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.setting-info p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* Выпадающий список выбора сезонной темы */
+.season-select {
+  min-width: 195px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+.season-select:hover,
+.season-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Переключатель сегментов Светлая / Тёмная */
+.theme-segmented {
+  display: inline-flex;
+  background-color: var(--bg-surface-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.theme-option {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-option:hover {
+  transform: scale(1.03);
+}
+
+.theme-option:active {
+  transform: scale(0.98);
+}
+
+.theme-option.is-active {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Тумблер (вкл/выкл) */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-track {
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--border-color);
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-track {
+  background-color: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(24px);
+}
+
+.toggle-label {
+  font-weight: 600;
+  min-width: 44px;
+}
+
+/* Уведомление на странице настроек */
+.notice {
+  margin-top: 18px;
+  max-width: 720px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+  font-weight: 500;
+  display: none;
+}
+
+.notice.is-visible {
+  display: block;
+}
+
+/* Кнопка возврата на главную */
+.back-action {
+  margin-top: 32px;
+}
+
+/* Подвал */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  padding: 22px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
+}
+
+/* ==========================================================================
+   Адаптивность для экранов шириной меньше 800px
+   ========================================================================== */
+@media (max-width: 799px) {
+  .burger-btn {
+    display: inline-flex;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px 20px 20px;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-card);
+  }
+
+  .nav-menu.is-open {
+    display: flex;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .nav-link:not(.nav-link--sandbox)::after {
+    display: none;
+  }
+
+  .hero {
+    padding: 32px 20px;
+  }
+
+  .cards-grid,
+  .topics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 22px;
+  }
+
+  .setting-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .season-select {
+    width: 100%;
+  }
+}
