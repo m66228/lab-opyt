@@ -1570,3 +1570,44 @@ a.topic-card:hover .topic-title {
     height: 360px;
   }
 }
+
+/* ==========================================================================
+   Выбор класса по физике и разделы тем 7 класса
+   ========================================================================== */
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+.grade-card {
+  padding: 22px;
+}
+
+.grade-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.topic-section {
+  margin-bottom: 34px;
+}
+
+.topic-section-title {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 1.3rem;
+}
+
+.topic-section-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-muted);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}

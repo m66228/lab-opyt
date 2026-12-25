@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Физика — 3D-Лаборатория „Опыт“</title>
+  <title>Физика — выбери класс — 3D-Лаборатория „Опыт“</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -46,6 +46,10 @@
     <symbol id="icon-arrow-left" viewBox="0 0 24 24">
       <path d="M19 12H5"/>
       <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+      <path d="M13 6l6 6-6 6"/>
     </symbol>
   </svg>
 
@@ -101,66 +105,61 @@
       <div class="page-header">
         <h1>
           <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
-          <span>Физика</span>
+          <span>Физика — выбери класс</span>
         </h1>
-        <p>Список запланированных лабораторных тем для 7–11 классов (карточки-заглушки)</p>
+        <p>Выберите класс, чтобы открыть список тем и 3D-опытов</p>
       </div>
 
-      <!-- Сетка тем-карточек (клик пока ничего не запускает) -->
-      <section class="topics-grid" aria-label="Темы по физике">
-        <article class="topic-card">
-          <span class="topic-grade">7 класс</span>
-          <h2 class="topic-title">Плотность вещества и сила Архимеда</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
+      <section class="grade-grid" aria-label="Классы по физике">
+        <a href="7/index.html" class="card subject-card grade-card">
+          <div class="card-icon" aria-hidden="true"><span class="grade-num">7</span></div>
+          <h2 class="card-title">7 класс</h2>
+          <p class="card-text">Измерения, строение вещества, движение, силы, давление, работа и энергия.</p>
+          <span class="card-link-hint">
+            <span>Открыть темы</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+          </span>
+        </a>
 
-        <article class="topic-card">
-          <span class="topic-grade">7 класс</span>
-          <h2 class="topic-title">Простые механизмы: рычаг и блок</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
+        <a href="8/index.html" class="card subject-card grade-card">
+          <div class="card-icon" aria-hidden="true"><span class="grade-num">8</span></div>
+          <h2 class="card-title">8 класс</h2>
+          <p class="card-text">Тепловые явления, электричество и оптика.</p>
+          <span class="card-link-hint">
+            <span>Открыть класс</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+          </span>
+        </a>
 
-        <article class="topic-card">
-          <span class="topic-grade">8 класс</span>
-          <h2 class="topic-title">Закон Ома для участка цепи</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
+        <a href="9/index.html" class="card subject-card grade-card">
+          <div class="card-icon" aria-hidden="true"><span class="grade-num">9</span></div>
+          <h2 class="card-title">9 класс</h2>
+          <p class="card-text">Механика, законы Ньютона, колебания и волны.</p>
+          <span class="card-link-hint">
+            <span>Открыть класс</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+          </span>
+        </a>
 
-        <article class="topic-card">
-          <span class="topic-grade">8 класс</span>
-          <h2 class="topic-title">Оптика: отражение и преломление света</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
+        <a href="10/index.html" class="card subject-card grade-card">
+          <div class="card-icon" aria-hidden="true"><span class="grade-num">10</span></div>
+          <h2 class="card-title">10 класс</h2>
+          <p class="card-text">Молекулярная физика, термодинамика и электродинамика.</p>
+          <span class="card-link-hint">
+            <span>Открыть класс</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+          </span>
+        </a>
 
-        <article class="topic-card">
-          <span class="topic-grade">9 класс</span>
-          <h2 class="topic-title">Механика: равноускоренное движение и законы Ньютона</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
-
-        <article class="topic-card">
-          <span class="topic-grade">10 класс</span>
-          <h2 class="topic-title">Газовые законы и термодинамика</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
-
-        <article class="topic-card">
-          <span class="topic-grade">10 класс</span>
-          <h2 class="topic-title">Последовательное и параллельное соединение резисторов</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
-
-        <article class="topic-card">
-          <span class="topic-grade">11 класс</span>
-          <h2 class="topic-title">Электромагнитная индукция и катушки</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
-
-        <article class="topic-card">
-          <span class="topic-grade">11 класс</span>
-          <h2 class="topic-title">Кванты: фотоэффект и линейчатые спектры</h2>
-          <span class="topic-status">Модуль в разработке</span>
-        </article>
+        <a href="11/index.html" class="card subject-card grade-card">
+          <div class="card-icon" aria-hidden="true"><span class="grade-num">11</span></div>
+          <h2 class="card-title">11 класс</h2>
+          <p class="card-text">Электромагнитная индукция, оптика и квантовая физика.</p>
+          <span class="card-link-hint">
+            <span>Открыть класс</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+          </span>
+        </a>
       </section>
 
       <div class="back-action">
@@ -182,4 +181,3 @@
   <script src="../script.js"></script>
 </body>
 </html>
-
