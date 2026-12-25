@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -133,6 +129,10 @@
             <label for="tempRange">Температура</label>
             <output id="tempOut" for="tempRange">20 °C</output>
             <input id="tempRange" type="range" min="0" max="100" step="1" value="20">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">В твёрдом теле молекулы колеблются около своих мест, в жидкости — перескакивают с места на место, в газе — свободно летят и сталкиваются.</p>
         </section>

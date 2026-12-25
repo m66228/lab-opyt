@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -125,6 +121,10 @@
             <label for="altRange">Высота над уровнем моря h</label>
             <output id="altOut" for="altRange">0 м</output>
             <input id="altRange" type="range" min="0" max="3000" step="50" value="0">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">У поверхности земли давление воздуха примерно 760 мм рт. ст. = 101,3 кПа. При подъёме примерно на каждые 12 м давление падает на 1 мм рт. ст. Ртуть в трубке Торричелли поднимается на высоту, которая уравновешивает атмосферное давление.</p>
         </section>

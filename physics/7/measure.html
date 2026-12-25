@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -161,6 +157,10 @@
               <option value="g">граммах</option>
               <option value="kg">килограммах</option>
             </select>
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">На правой чашке весов стоят гири массой 500 г. Когда масса тела равна 500 г, коромысло весов горизонтально.</p>
         </section>

@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -134,6 +130,10 @@
             <label for="tempRange">Изменение температуры Δt</label>
             <output id="tempOut" for="tempRange">50 °C</output>
             <input id="tempRange" type="range" min="0" max="200" step="5" value="50">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">Начальная длина стержня L₀ = 1 м. При нагревании длина увеличивается на ΔL = α · L₀ · Δt. На 3D-модели удлинение показано увеличенным для наглядности.</p>
         </section>

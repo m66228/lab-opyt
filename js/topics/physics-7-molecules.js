@@ -25,7 +25,7 @@
   };
 
   var COUNT = 24;
-  var state = { kind: 'solid', temp: 20 };
+  var state = { kind: 'solid', temp: 20, running: true };
   var lab = null, parts = { t: 0, particles: [], homes: [] };
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -68,6 +68,11 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -135,8 +140,9 @@
 
     // Анимация частиц
     lab.onFrame(function (dt) {
-      if (!parts.ready || !parts.particles.length) return;
+      if (!parts.ready || !parts.particles.length || !state.running) return;
       parts.t += dt;
+      updateAnimTime();
       var factor = 0.5 + (state.temp / 100) * 2.0;
       var i;
       var p;
@@ -350,6 +356,15 @@
       tempRange.addEventListener('input', function () {
         state.temp = Number(tempRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

@@ -13,7 +13,7 @@
     dynamometer: { name: 'Динамометр', unit: 'Н', min: 0, max: 5, digits: 2, color: 0x94a3b8 }
   };
 
-  var state = { device: 'ruler', divisions: 10, index: 5 };
+  var state = { device: 'ruler', divisions: 10, index: 5, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -81,6 +81,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -121,8 +126,19 @@
     parts.valueLabel = {};
     lab.addLabel('Шкала прибора', { x: 0, y: 1.62, z: 0, height: 0.3 });
 
+    parts.t = 0;
+    parts.dispIndex = state.index;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.dispIndex == null) parts.dispIndex = state.index;
+      parts.dispIndex += (state.index - parts.dispIndex) * Math.min(1, dt * 6);
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function rebuildTicks() {
@@ -168,9 +184,10 @@
     parts.bar.material.color.setHex(d.color);
 
     var k = Math.min(state.index, state.divisions);
+    var kShow = parts.dispIndex != null ? Math.min(parts.dispIndex, state.divisions) : k;
     var left = -2.3;
     var width = 4.6;
-    parts.pointer.position.x = left + width * (k / state.divisions);
+    parts.pointer.position.x = left + width * (kShow / state.divisions);
 
     var C = price();
     setLabel(
@@ -334,6 +351,15 @@
       indexRange.addEventListener('input', function () {
         state.index = Math.min(Number(indexRange.value), state.divisions);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

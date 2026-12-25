@@ -13,7 +13,7 @@
   var CYL_HEIGHT = 2.4;      // высота на 10 л
   var COUNT = 24;
 
-  var state = { vol: 5, temp: 20 };
+  var state = { vol: 5, temp: 20, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -74,6 +74,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -132,7 +137,9 @@
     parts.ready = true;
 
     lab.onFrame(function (dt) {
-      if (!parts.ready) return;
+      if (!parts.ready || !state.running) return;
+      parts.t = (parts.t || 0) + dt;
+      updateAnimTime();
       var sp = 0.4 + (state.temp / 100) * 1.4;
       var top = pistonY() - 0.18;
       var i, g, pos;
@@ -309,6 +316,15 @@
       tempRange.addEventListener('input', function () {
         state.temp = Number(tempRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

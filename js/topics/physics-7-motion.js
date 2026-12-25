@@ -7,7 +7,7 @@
   'use strict';
 
   var T = 10;                 // время наблюдения, с
-  var state = { v: 10, u: 1, frame: 'ground' };
+  var state = { v: 10, u: 1, frame: 'ground', running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -71,6 +71,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -128,17 +133,33 @@
     parts.platformLabel = {};
     parts.pathLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var px = -5.8 + (state.v / 15) * 4.2;
+    var tt = parts.t || 0;
+    var px;
+    if (state.v > 0) {
+      var cycle = tt * state.v * 0.05;
+      px = -6.5 + (((cycle % 1) + 1) % 1) * 13;
+    } else {
+      px = -5.8;
+    }
     parts.platform.position.x = px;
-    parts.person.position.x = (state.u / 5) * 1.0;
+    parts.person.position.x = Math.sin(tt * (1.2 + state.u * 0.5)) * (state.u / 5) * 1.0;
 
     setLabel(parts.platformLabel, 'Платформа', px, 2.05, 0, 0.32);
+    if (parts.platformLabel.obj) parts.platformLabel.obj.position.x = px;
     setLabel(parts.pathLabel, 's = ' + fmt(speedRelative() * T, 1) + ' м за ' + T + ' с', 0, 2.75, 0, 0.34);
   }
 
@@ -305,6 +326,15 @@
       frameSelect.addEventListener('change', function () {
         state.frame = frameSelect.value;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

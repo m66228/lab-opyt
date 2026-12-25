@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -130,6 +126,10 @@
             <label for="stiffRange">Жёсткость пружины k</label>
             <output id="stiffOut" for="stiffRange">200 Н/м</output>
             <input id="stiffRange" type="range" min="50" max="500" step="10" value="200">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">В покое вес груза равен силе тяжести: P = m · g. Под действием веса пружина растягивается на x = m · g / k. Сила упругости равна весу по модулю и противоположна по направлению.</p>
         </section>

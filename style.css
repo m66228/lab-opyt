@@ -537,7 +537,7 @@ body.dark .snowflake {
 }
 
 /* Плавное подчёркивание ссылок шапки при наведении */
-.nav-link:not(.nav-link--sandbox)::after {
+.nav-link::after {
   content: "";
   position: absolute;
   left: 14px;
@@ -551,8 +551,8 @@ body.dark .snowflake {
   transition: transform var(--transition-speed) ease;
 }
 
-.nav-link:not(.nav-link--sandbox):hover::after,
-.nav-link:not(.nav-link--sandbox).active::after {
+.nav-link:hover::after,
+.nav-link.active::after {
   transform: scaleX(1);
 }
 
@@ -565,29 +565,6 @@ body.dark .snowflake {
   color: var(--accent);
   background-color: var(--accent-soft);
   font-weight: 600;
-}
-
-/* Выделенная кнопка 3D-Песочницы в шапке */
-.nav-link--sandbox {
-  background-color: var(--accent);
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.nav-link--sandbox:hover {
-  background-color: var(--accent-hover);
-  color: var(--accent-text);
-  transform: scale(1.03);
-}
-
-.nav-link--sandbox:active {
-  transform: scale(0.98);
-}
-
-.nav-link--sandbox.active {
-  background-color: var(--accent-hover);
-  color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* Кнопка-бургер для мобильной версии */
@@ -948,76 +925,6 @@ main {
   color: var(--text-muted);
 }
 
-/* Баннер «Собери свою науку в 3D» */
-.cta-banner {
-  margin-top: 40px;
-  padding: 36px 32px;
-  border-radius: var(--radius-card);
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-  color: #ffffff;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  transition: background var(--theme-transition) ease, color var(--theme-transition) ease;
-}
-
-body.dark .cta-banner {
-  color: var(--accent-text);
-}
-
-.cta-banner h2 {
-  margin: 0 0 6px;
-  font-size: 1.6rem;
-}
-
-.cta-banner p {
-  margin: 0;
-  opacity: 0.92;
-}
-
-.cta-banner .btn-banner {
-  background-color: #ffffff;
-  color: #1e1b4b;
-  white-space: nowrap;
-}
-
-.cta-banner .btn-banner:hover {
-  background-color: #f8fafc;
-}
-
-/* Страница 3D-Песочницы (заглушка) */
-.sandbox-placeholder {
-  width: 100%;
-  min-height: 380px;
-  background-color: var(--bg-placeholder);
-  border: 2px dashed var(--text-muted);
-  border-radius: var(--radius-card);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 32px;
-  color: var(--text-muted);
-  transition: background-color var(--theme-transition) ease, border-color var(--theme-transition) ease, color var(--theme-transition) ease;
-}
-
-.sandbox-placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-  color: var(--text-muted);
-}
-
-.sandbox-placeholder-text {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
 /* Страница настроек */
 .settings-list {
   display: flex;
@@ -1224,7 +1131,7 @@ body.dark .cta-banner {
     text-align: left;
   }
 
-  .nav-link:not(.nav-link--sandbox)::after {
+  .nav-link::after {
     display: none;
   }
 
@@ -1235,12 +1142,6 @@ body.dark .cta-banner {
   .cards-grid,
   .topics-grid {
     grid-template-columns: 1fr;
-  }
-
-  .cta-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 28px 22px;
   }
 
   .setting-card {
@@ -1610,4 +1511,167 @@ a.topic-card:hover .topic-title {
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* Управление анимацией 3D-сцены */
+.anim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+
+.anim-time {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Адаптивность под телефоны, планшеты и десктоп
+   ========================================================================== */
+
+/* Планшет (768px): сетки в 2 колонки, десктоп 1280px+ — 3 колонки */
+@media (max-width: 1024px) and (min-width: 700px) {
+  .cards-grid,
+  .topics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Защита от горизонтального скролла и переполнения */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+img,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.formula-line,
+.formula-line strong,
+.solution-answer,
+.solution-steps li,
+.panel-note,
+.conclusion p {
+  overflow-wrap: anywhere;
+}
+
+/* Крупные зоны нажатия для кнопок, ссылок и ползунков */
+.btn,
+.nav-link,
+.control-row select,
+.season-select,
+.theme-option,
+.topic-back {
+  min-height: 44px;
+}
+
+.control-row input[type="range"] {
+  min-height: 44px;
+}
+
+.control-row select {
+  max-width: 100%;
+}
+
+/* 3D-сцена и график всегда по ширине блока */
+.lab-stage,
+.graph-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Телефон (375px и похожие экраны) */
+@media (max-width: 520px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  main {
+    padding: 24px 0 44px;
+  }
+
+  .header-inner {
+    gap: 10px;
+    min-height: 64px;
+  }
+
+  .logo {
+    font-size: 1rem;
+    min-width: 0;
+  }
+
+  .logo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-menu {
+    top: 64px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .card,
+  .topic-card {
+    padding: 18px;
+  }
+
+  .hero {
+    padding: 26px 16px;
+  }
+
+  .lab-stage {
+    height: 300px;
+  }
+
+  .graph-wrap {
+    height: 240px;
+  }
+
+  .control-row {
+    grid-template-columns: 1fr;
+  }
+
+  .control-row select {
+    width: 100%;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .anim-bar {
+    justify-content: flex-start;
+  }
+
+  .anim-bar .btn {
+    flex: 1 1 auto;
+  }
+
+  .setting-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .logo {
+    font-size: 0.92rem;
+  }
+
+  .lab-stage {
+    height: 270px;
+  }
 }

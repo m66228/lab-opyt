@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -136,7 +132,11 @@
             <output id="angleOut" for="angleRange">30°</output>
             <input id="angleRange" type="range" min="10" max="60" step="1" value="30">
           </div>
-          <p class="panel-note">В крайней точке маятник неподвижен, и вся энергия — потенциальная: Eп = m · g · h, где h = L · (1 − cos α). В нижней точке Eп = 0, а Eк = Eпmax. g = 10 м/с².</p>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="timeOut" class="anim-time">t = 0,0 с</output>
+          </div>
+          <p class="panel-note">В крайней точке маятник неподвижен, и вся энергия — потенциальная: Eп = m · g · h, где h = L · (1 − cos α). В нижней точке Eп = 0, а Eк = Eпmax. g = 10 м/с². Длина нити задаёт период: чем длиннее нить, тем медленнее качается маятник.</p>
         </section>
       </div>
 

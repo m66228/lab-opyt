@@ -7,7 +7,7 @@
   'use strict';
 
   var ROAD_LEN = 4000;        // длина дороги в модели, м
-  var state = { v: 15, t: 30, t0: 0 };
+  var state = { v: 15, t: 30, t0: 0, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -61,6 +61,11 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -117,16 +122,27 @@
 
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var f = Math.max(0, Math.min(1, path() / ROAD_LEN));
+    var tt = parts.t || 0;
+    var track = 400; // метров на один круг по дороге
+    var f = state.v > 0 ? (((tt * state.v) / track) % 1 + 1) % 1 : 0;
     var x = -6.9 + 13.8 * f;
     parts.car.position.x = x;
     setLabel(parts.valueLabel, 's = ' + fmt(path(), 0) + ' м', x, 1.45, 0, 0.34);
+    if (parts.valueLabel.obj) parts.valueLabel.obj.position.x = x;
   }
 
   // =========================================================================
@@ -276,6 +292,15 @@
       stopRange.addEventListener('input', function () {
         state.t0 = Number(stopRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

@@ -8,7 +8,7 @@
 
   var BEAM_Y = 2.2;
   var SCALE = 1.6;            // единиц сцены на метр плеча
-  var state = { F1: 40, l1: 0.4, l2: 1 };
+  var state = { F1: 40, l1: 0.4, l2: 1, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -72,6 +72,16 @@
     drawGraph();
   }
 
+  function tiltAngle() {
+    var t = parts.t || 0;
+    return 0.09 * Math.exp(-1.1 * t) * Math.cos(5 * t);
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -117,8 +127,17 @@
     lab.addLabel('Рычаг', { x: 0, y: 3.85, z: 0, height: 0.34 });
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.t > 9) parts.t = 0;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
@@ -126,9 +145,12 @@
     var l1s = state.l1 * SCALE;
     var l2s = state.l2 * SCALE;
     var F2 = force2();
+    var sinA = Math.sin(tiltAngle());
 
     parts.beam.scale.x = l1s + l2s;
     parts.beam.position.x = (l2s - l1s) / 2;
+    parts.beam.position.y = BEAM_Y + ((l2s - l1s) / 2) * sinA;
+    parts.beam.rotation.z = tiltAngle();
 
     var h1 = 0.3 + Math.min(1, state.F1 / 500) * 0.9;
     var h2 = 0.3 + Math.min(1, F2 / 500) * 0.9;
@@ -136,12 +158,12 @@
     // Левое плечо
     parts.leftLoad.position.x = -l1s;
     parts.leftLoad.scale.y = h1;
-    parts.leftLoad.position.y = BEAM_Y + 0.07 + h1 / 2;
+    parts.leftLoad.position.y = BEAM_Y - l1s * sinA + 0.07 + h1 / 2;
 
     // Правое плечо
     parts.rightLoad.position.x = l2s;
     parts.rightLoad.scale.y = h2;
-    parts.rightLoad.position.y = BEAM_Y + 0.07 + h2 / 2;
+    parts.rightLoad.position.y = BEAM_Y + l2s * sinA + 0.07 + h2 / 2;
 
     setLabel(
       parts.valueLabel,
@@ -289,6 +311,7 @@
     if (forceRange) {
       forceRange.addEventListener('input', function () {
         state.F1 = Number(forceRange.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -297,6 +320,7 @@
     if (arm1Range) {
       arm1Range.addEventListener('input', function () {
         state.l1 = Number(arm1Range.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -305,7 +329,17 @@
     if (arm2Range) {
       arm2Range.addEventListener('input', function () {
         state.l2 = Number(arm2Range.value);
+        parts.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

@@ -10,7 +10,7 @@
   var PIVOT_Y = 4.5;
   var STRING_SCALE = 0.55;   // единиц сцены на метр длины нити
 
-  var state = { mass: 2, L: 2, deg: 30 };
+  var state = { mass: 2, L: 2, deg: 30, running: true, t: 0 };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -30,6 +30,8 @@
   }
 
   function rad() { return (state.deg * Math.PI) / 180; }
+  function omega() { return Math.sqrt(G / state.L); }
+  function currentAngle() { return rad() * Math.cos(omega() * state.t); }
   function height() { return state.L * (1 - Math.cos(rad())); }
   function energyMax() { return state.mass * G * height(); }
   function speedMax() { return Math.sqrt(2 * G * height()); }
@@ -65,8 +67,14 @@
     $('fSpeed').textContent =
       'v = √(2 · ' + G + ' · ' + fmt(hh, 3) + ') = ' + fmt(v, 2) + ' м/с';
 
+    updateTimeOut();
     updateScene();
     drawGraph();
+  }
+
+  function updateTimeOut() {
+    var timeOut = $('timeOut');
+    if (timeOut) timeOut.textContent = 't = ' + fmt(state.t, 1) + ' с';
   }
 
   // =========================================================================
@@ -114,11 +122,19 @@
 
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      state.t += dt;
+      updateTimeOut();
+      updateScene();
+      drawGraph();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var a = rad();
+    var a = currentAngle();
     var Ls = state.L * STRING_SCALE;
 
     var bx = Ls * Math.sin(a);
@@ -238,12 +254,24 @@
     }
     ctx.stroke();
 
-    // Точка в крайнем положении
-    var px = xOf(state.deg);
-    var py = yOf(eMax);
+    // Точки текущего положения маятника: Eп и Eк
+    var angNow = currentAngle();
+    var degNow = Math.abs((angNow * 180) / Math.PI);
+    var px = xOf(degNow);
+    var epNow = state.mass * G * state.L * (1 - Math.cos(angNow));
+    var ekNow = eMax - epNow;
+
     ctx.fillStyle = accent;
     ctx.beginPath();
-    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.arc(px, yOf(epNow), 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = surfaceColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = green;
+    ctx.beginPath();
+    ctx.arc(px, yOf(ekNow), 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = surfaceColor;
     ctx.lineWidth = 2;
@@ -267,6 +295,7 @@
     if (massRange) {
       massRange.addEventListener('input', function () {
         state.mass = Number(massRange.value);
+        state.t = 0;
         updateReadouts();
       });
     }
@@ -275,6 +304,7 @@
     if (lengthRange) {
       lengthRange.addEventListener('input', function () {
         state.L = Number(lengthRange.value);
+        state.t = 0;
         updateReadouts();
       });
     }
@@ -283,7 +313,17 @@
     if (angleRange) {
       angleRange.addEventListener('input', function () {
         state.deg = Number(angleRange.value);
+        state.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

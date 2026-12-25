@@ -15,7 +15,7 @@
   var MASS = 10;
   var ARROW_SCALE = 3;      // единиц сцены на 100 Н
 
-  var state = { f1: 20, f2: 8, surface: 'ice' };
+  var state = { f1: 20, f2: 8, surface: 'ice', running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -77,6 +77,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -111,7 +116,7 @@
     });
 
     // Брусок
-    lab.addBox({
+    parts.brick = lab.addBox({
       width: 0.9, height: 0.6, depth: 0.8, color: 0xf59e0b,
       x: 0, y: 0.42, z: 0, roughness: 0.5
     });
@@ -126,8 +131,16 @@
     lab.addLabel('← F₂', { x: -3.1, y: 0.75, z: 0.5, height: 0.28 });
     lab.addLabel('Fтр ←', { x: -2.7, y: 0.3, z: 0.5, height: 0.28 });
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function placeArrow(arrow, startX, startY, force, toRight) {
@@ -145,10 +158,21 @@
     if (!lab || !parts.ready) return;
     parts.floor.material.color.setHex(surf().color);
 
-    placeArrow(parts.arrowF1, 0.45, 0.85, state.f1, true);
-    placeArrow(parts.arrowF2, -0.45, 0.55, state.f2, false);
-    placeArrow(parts.arrowTr, -0.45, 0.25, friction(), false);
-    placeArrow(parts.arrowR, resultant() >= 0 ? 0.45 : -0.45, 1.35, Math.abs(resultant()), resultant() >= 0);
+    var r = resultant();
+    var absR = Math.abs(r);
+    var Ftr = friction();
+    var bx = 0;
+    if (absR > Ftr && absR > 0) {
+      var dir = r > 0 ? 1 : -1;
+      var speed = 0.5 + Math.min(1, (absR - Ftr) / 100) * 1.2;
+      bx = dir * (((parts.t || 0) * speed) % 4);
+    }
+    if (parts.brick) parts.brick.position.x = bx;
+
+    placeArrow(parts.arrowF1, 0.45 + bx, 0.85, state.f1, true);
+    placeArrow(parts.arrowF2, -0.45 + bx, 0.55, state.f2, false);
+    placeArrow(parts.arrowTr, -0.45 + bx, 0.25, friction(), false);
+    placeArrow(parts.arrowR, (r >= 0 ? 0.45 : -0.45) + bx, 1.35, absR, r >= 0);
   }
 
   // =========================================================================
@@ -284,6 +308,7 @@
     if (f1Range) {
       f1Range.addEventListener('input', function () {
         state.f1 = Number(f1Range.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -292,6 +317,7 @@
     if (f2Range) {
       f2Range.addEventListener('input', function () {
         state.f2 = Number(f2Range.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -300,7 +326,17 @@
     if (surfaceSelect) {
       surfaceSelect.addEventListener('change', function () {
         state.surface = surfaceSelect.value;
+        parts.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

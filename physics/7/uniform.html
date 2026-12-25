@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -135,6 +131,10 @@
             <label for="stopRange">Время стоянки t₀</label>
             <output id="stopOut" for="stopRange">0 с</output>
             <input id="stopRange" type="range" min="0" max="60" step="5" value="0">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">Автомобиль едет равномерно со скоростью v время t, а затем стоит время t₀. Средняя скорость на всём участке равна vср = s / (t + t₀).</p>
         </section>

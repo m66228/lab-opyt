@@ -39,7 +39,8 @@
     massG: 300,
     lengthUnit: 'mm',
     volumeUnit: 'ml',
-    massUnit: 'g'
+    massUnit: 'g',
+    running: true
   };
 
   var lab = null;   // 3D-лаборатория (Physics3D.create)
@@ -100,6 +101,11 @@
 
     updateScene3D();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -271,26 +277,44 @@
 
     lab.addLabel('Рычажные весы', { x: 3.8, y: 3.15, z: 0, height: 0.34 });
 
+    parts.t = 0;
+    parts.anim = { length: state.lengthMm, volume: state.volumeMl, mass: state.massG };
     parts.ready = true;
     updateScene3D();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      var a = parts.anim;
+      var k = Math.min(1, dt * 6);
+      a.length += (state.lengthMm - a.length) * k;
+      a.volume += (state.volumeMl - a.volume) * k;
+      a.mass += (state.massG - a.mass) * k;
+      updateAnimTime();
+      updateScene3D();
+    });
   }
 
   function updateScene3D() {
     if (!lab || !parts.ready) return;
+    var anim = parts.anim || state;
+    var shownLength = anim.length != null ? anim.length : state.lengthMm;
+    var shownVolume = anim.volume != null ? anim.volume : state.volumeMl;
+    var shownMass = anim.mass != null ? anim.mass : state.massG;
 
     // Линейка: положение красного указателя
-    var lf = Math.max(0, Math.min(1, state.lengthMm / RULER_MAX_MM));
+    var lf = Math.max(0, Math.min(1, shownLength / RULER_MAX_MM));
     parts.rulerMark.position.x = -RULER_LEN / 2 + RULER_LEN * lf;
 
     // Мензурка: уровень воды
-    var vf = Math.max(0, Math.min(1, state.volumeMl / MENZ_MAX_ML));
+    var vf = Math.max(0, Math.min(1, shownVolume / MENZ_MAX_ML));
     parts.water.visible = vf > 0.001;
     parts.water.scale.y = Math.max(vf, 0.001);
     parts.water.position.y = MENZ_BASE_Y + (MENZ_HEIGHT * vf) / 2;
 
     // Весы: наклон коромысла зависит от разности масс тела и гирь
-    var rel = Math.max(-1, Math.min(1, (state.massG - BALANCE_REF_G) / BALANCE_REF_G));
-    var angle = rel * 0.22;
+    var rel = Math.max(-1, Math.min(1, (shownMass - BALANCE_REF_G) / BALANCE_REF_G));
+    var angle = rel * 0.22 + Math.sin((parts.t || 0) * 2.2) * 0.025;
     parts.beam.rotation.z = angle;
 
     var cosA = Math.cos(angle);
@@ -515,6 +539,15 @@
       massUnit.addEventListener('change', function () {
         state.massUnit = massUnit.value;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

@@ -18,7 +18,7 @@
   var BOTTOM_Y = 0.35;
   var FALL_TIME = 1.8;
 
-  var state = { medium: 'air', planet: 'earth', mass: 2 };
+  var state = { medium: 'air', planet: 'earth', mass: 2, running: true };
   var lab = null, parts = { t: 0 };
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -65,6 +65,11 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -116,11 +121,12 @@
     parts.ready = true;
 
     lab.onFrame(function (dt) {
-      if (!parts.ready) return;
+      if (!parts.ready || !state.running) return;
       var slow = state.medium === 'air' ? 3 : 1;
       var cycle = FALL_TIME * slow + 1.2;
       parts.t += dt;
       if (parts.t > cycle) parts.t = 0;
+      updateAnimTime();
 
       var pCoin = Math.min(1, parts.t / FALL_TIME);
       var pFeather = state.medium === 'air' ? Math.min(1, parts.t / (FALL_TIME * slow)) : pCoin;
@@ -286,6 +292,15 @@
       massRange.addEventListener('input', function () {
         state.mass = Number(massRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

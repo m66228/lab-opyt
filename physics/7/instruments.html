@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -139,6 +135,10 @@
             <label for="indexRange">Отсчёт по шкале (номер деления)</label>
             <output id="indexOut" for="indexRange">5</output>
             <input id="indexRange" type="range" min="0" max="50" step="1" value="5">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">Цена деления показывает, какую величину измеряет одно деление шкалы. Указатель стоит на выбранном делении, а погрешность прибора равна половине цены деления.</p>
         </section>

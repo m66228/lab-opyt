@@ -15,7 +15,7 @@
     lead: { name: 'Свинец', rho: 11.3, color: 0x475569 }
   };
 
-  var state = { material: 'pine', volume: 200 };
+  var state = { material: 'pine', volume: 200, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -74,6 +74,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -95,20 +100,34 @@
     lab.addLabel('Тело из вещества', { x: 0, y: 3.1, z: 0, height: 0.32 });
     parts.valueLabel = {};
 
+    parts.t = 0;
+    parts.dispSide = cubeSide();
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.dispSide == null) parts.dispSide = cubeSide();
+      parts.dispSide += (cubeSide() - parts.dispSide) * Math.min(1, dt * 6);
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var m = mat();
-    var side = cubeSide();
+    var tt = parts.t || 0;
+    var side = parts.dispSide != null ? parts.dispSide : cubeSide();
 
     parts.cube.scale.set(side, side, side);
-    parts.cube.position.y = side / 2;
+    parts.cube.rotation.y = tt * 0.4;
+    parts.cube.position.y = side / 2 + Math.sin(tt * 2) * 0.05;
     parts.cube.material.color.setHex(m.color);
 
     setLabel(parts.valueLabel, m.name + ': m = ' + fmt(mass(), 2) + ' г', 0, side + 0.65, 0, 0.34);
+    if (parts.valueLabel.obj) parts.valueLabel.obj.position.y = side + 0.65;
   }
 
   // =========================================================================
@@ -253,6 +272,15 @@
       volumeRange.addEventListener('input', function () {
         state.volume = Number(volumeRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

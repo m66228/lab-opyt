@@ -10,7 +10,7 @@
   var LOAD_BASE_Y = 0.42;   // центр груза на полу
   var LIFT_SCALE = 0.24;    // единиц сцены на метр подъёма
 
-  var state = { F: 100, s: 3, t: 10 };
+  var state = { F: 100, s: 3, t: 10, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -70,6 +70,20 @@
     drawGraph();
   }
 
+  function liftProgress() {
+    var period = 6;
+    var p = ((parts.t || 0) % period) / period;
+    if (p < 0.5) return p / 0.5;
+    if (p < 0.62) return 1;
+    if (p < 0.9) return 1 - (p - 0.62) / 0.28;
+    return 0;
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -115,13 +129,21 @@
     lab.addLabel('Подъёмный кран', { x: 0, y: 5.05, z: 0, height: 0.34 });
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var loadY = LOAD_BASE_Y + state.s * LIFT_SCALE;
+    var loadY = LOAD_BASE_Y + state.s * LIFT_SCALE * liftProgress();
     parts.load.position.y = loadY;
 
     var loadTop = loadY + 0.3;
@@ -282,6 +304,15 @@
       timeRange.addEventListener('input', function () {
         state.t = Number(timeRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

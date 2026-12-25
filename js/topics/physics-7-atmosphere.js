@@ -12,7 +12,7 @@
   var COLUMN_SCALE = 0.0036;   // единиц сцены на 1 мм рт. ст.
   var COLUMN_BOTTOM = 0.3;
 
-  var state = { alt: 0 };
+  var state = { alt: 0, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -59,6 +59,11 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -109,14 +114,26 @@
     lab.addLabel('Барометр Торричелли', { x: 0, y: 4.35, z: 0, height: 0.34 });
     parts.valueLabel = {};
 
+    parts.t = 0;
+    parts.dispMm = mmhg();
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.dispMm == null) parts.dispMm = mmhg();
+      parts.dispMm += (mmhg() - parts.dispMm) * Math.min(1, dt * 6);
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var mm = mmhg();
-    var colH = Math.max(0.01, mm * COLUMN_SCALE);
+    var shown = parts.dispMm != null ? parts.dispMm : mm;
+    var colH = Math.max(0.01, shown * COLUMN_SCALE);
     parts.mercury.scale.y = colH;
     parts.mercury.position.y = COLUMN_BOTTOM + colH / 2;
     setLabel(parts.valueLabel, fmt(mm, 1) + ' мм рт. ст. = ' + fmt(pressurePa() / 1000, 1) + ' кПа', 1.1, 2.7, 0, 0.34);
@@ -254,6 +271,15 @@
       altRange.addEventListener('input', function () {
         state.alt = Number(altRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

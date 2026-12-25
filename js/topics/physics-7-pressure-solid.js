@@ -13,7 +13,7 @@
     upright: { name: 'Стоймя', S: 0.02, w: 0.5, h: 1.0, d: 0.25 }
   };
 
-  var state = { mass: 10, orient: 'flat' };
+  var state = { mass: 10, orient: 'flat', running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -71,6 +71,16 @@
     drawGraph();
   }
 
+  function sinkFactor() {
+    var t = parts.t || 0;
+    return 1 - Math.exp(-2.5 * t) * Math.cos(6 * t);
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -102,15 +112,24 @@
     lab.addLabel('Кирпич на песке', { x: 0, y: 2.45, z: 0, height: 0.32 });
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.t > 9) parts.t = 0;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var o = orient();
     var p = pressure();
-    var sink = 0.02 + (p / 10000) * 0.1;
+    var sink = (0.02 + (p / 10000) * 0.1) * sinkFactor();
 
     parts.brick.scale.set(o.w, o.h, o.d);
     parts.brick.position.y = o.h / 2 - sink;
@@ -258,6 +277,7 @@
     if (massRange) {
       massRange.addEventListener('input', function () {
         state.mass = Number(massRange.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -266,7 +286,17 @@
     if (orientationSelect) {
       orientationSelect.addEventListener('change', function () {
         state.orient = orientationSelect.value;
+        parts.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

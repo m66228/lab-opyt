@@ -18,7 +18,7 @@
   var ROD_LEFT = -2;       // левый конец стержня в сцене
   var VISUAL_GAIN = 140;   // наглядное увеличение удлинения на модели
 
-  var state = { material: 'aluminum', dt: 50 };
+  var state = { material: 'aluminum', dt: 50, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -70,6 +70,19 @@
     drawGraph();
   }
 
+  function heatFactor() {
+    var period = 6;
+    var p = ((parts.t || 0) % period) / period;
+    if (p < 0.55) return p / 0.55;
+    if (p < 0.7) return 1;
+    return Math.max(0, 1 - (p - 0.7) / 0.3);
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -111,14 +124,22 @@
     lab.addLabel('Стержень, L₀ = 1 м', { x: -0.8, y: 2.45, z: 0, height: 0.32 });
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var m = mat();
-    var dL = deltaL();
+    var dL = mat().alpha * L0 * state.dt * heatFactor();
 
     var scaleX = 1 + dL * VISUAL_GAIN;
     parts.rod.scale.x = scaleX;
@@ -262,6 +283,7 @@
     if (materialSelect) {
       materialSelect.addEventListener('change', function () {
         state.material = materialSelect.value;
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -270,7 +292,17 @@
     if (tempRange) {
       tempRange.addEventListener('input', function () {
         state.dt = Number(tempRange.value);
+        parts.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

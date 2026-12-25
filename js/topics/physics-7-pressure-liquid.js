@@ -17,7 +17,7 @@
   var WATER_BOTTOM = 0.14;
   var WATER_MAX_H = 2.4;      // высота столба при h = 5 м
 
-  var state = { liquid: 'water', h: 2 };
+  var state = { liquid: 'water', h: 2, running: true };
   var lab = null, parts = {};
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -70,6 +70,11 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -127,15 +132,26 @@
     lab.addLabel('Сообщающиеся сосуды', { x: 0, y: 3.75, z: 0, height: 0.34 });
     parts.valueLabel = {};
 
+    parts.t = 0;
+    parts.dispLevel = Math.max(0, Math.min(1, state.h / 5));
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.dispLevel == null) parts.dispLevel = state.h / 5;
+      parts.dispLevel += (Math.max(0, Math.min(1, state.h / 5)) - parts.dispLevel) * Math.min(1, dt * 6);
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var l = fluid();
-    var level = Math.max(0, Math.min(1, state.h / 5));
-    var wh = level * WATER_MAX_H;
+    var level = parts.dispLevel != null ? parts.dispLevel : Math.max(0, Math.min(1, state.h / 5));
+    var wh = level * WATER_MAX_H + Math.sin((parts.t || 0) * 3) * 0.015 * (level > 0.01 ? 1 : 0);
 
     var visible = wh > 0.005;
     parts.waterLeft.visible = visible;
@@ -295,6 +311,15 @@
       heightRange.addEventListener('input', function () {
         state.h = Number(heightRange.value);
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

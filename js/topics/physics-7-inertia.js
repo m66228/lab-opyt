@@ -17,7 +17,7 @@
   var PUCK_START = -6.2;
   var DROP_X = TRACK_SCALE * 13; // запас хода
 
-  var state = { v0: 3, surface: 'ice' };
+  var state = { v0: 3, surface: 'ice', running: true };
   var lab = null, parts = { animT: 0, hold: 0 };
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -71,6 +71,11 @@
     drawGraph();
   }
 
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.animT || 0, 1) + ' с';
+  }
+
   // =========================================================================
   // 3D-сцена
   // =========================================================================
@@ -105,7 +110,7 @@
     parts.ready = true;
 
     lab.onFrame(function (dt) {
-      if (!parts.ready) return;
+      if (!parts.ready || !state.running) return;
       var a = accel();
       var tStop = state.v0 / a;
       if (tStop <= 0) return;
@@ -126,6 +131,7 @@
       if (x > PUCK_START + 12.2) x = PUCK_START + 12.2;
       parts.puck.position.x = x;
 
+      updateAnimTime();
       drawGraph();
     });
 
@@ -275,6 +281,15 @@
         parts.animT = 0;
         parts.hold = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

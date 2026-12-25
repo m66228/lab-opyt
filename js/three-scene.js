@@ -8,8 +8,7 @@
        theta: 0.35,       // поворот вокруг оси Y (радианы)
        phi: 1.1,          // наклон камеры (0 — сверху, 1.57 — сбоку)
        target: [0, 1, 0], // точка, куда смотрит камера
-       fov: 45,
-       autoRotate: true
+       fov: 45
      });
 
      lab.addBox({ width: 1, height: 1, depth: 1, color: 0x4f46e5, x: 0, y: 0.5, z: 0 });
@@ -135,6 +134,8 @@
 
     function onPointerDown(e) {
       if (activePointer !== null) return;
+      // Только левая кнопка мыши или касание пальцем
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       activePointer = e.pointerId;
       dragging = true;
       lastX = e.clientX;
@@ -375,19 +376,12 @@
     var rafId = 0;
     var lastTime = 0;
     var running = true;
-    var autoRotate = options.autoRotate !== false;
-    var rotateSpeed = options.rotateSpeed != null ? options.rotateSpeed : 0.12;
 
     function tick(now) {
       if (!running) return;
       rafId = global.requestAnimationFrame(tick);
       var dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
       lastTime = now;
-
-      if (autoRotate && !dragging) {
-        orbit.theta += rotateSpeed * dt;
-        updateCamera();
-      }
 
       for (var i = 0; i < callbacks.length; i++) {
         try {
@@ -441,7 +435,8 @@
         if (typeof fn === 'function') callbacks.push(fn);
       },
       resize: resize,
-      setAutoRotate: function (value) { autoRotate = !!value; },
+      // Автоматическое вращение отключено: оставлено для совместимости
+      setAutoRotate: function () {},
       setTarget: function (x, y, z) {
         orbit.target.set(x, y, z);
         updateCamera();

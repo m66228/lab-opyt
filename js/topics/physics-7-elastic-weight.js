@@ -9,7 +9,7 @@
   var G = 9.8;
   var TOP_Y = 5.02;
   var STATE_SCALE = 3;      // единиц сцены на метр удлинения
-  var state = { mass: 1, k: 200 };
+  var state = { mass: 1, k: 200, running: true };
   var lab = null, parts = { rings: [] };
   var graph = { canvas: null, wrap: null, w: 0, h: 0 };
 
@@ -60,6 +60,16 @@
 
     updateScene();
     drawGraph();
+  }
+
+  function springFactor() {
+    var t = parts.t || 0;
+    return 1 - Math.exp(-2.5 * t) * Math.cos(8 * t);
+  }
+
+  function updateAnimTime() {
+    var el = $('animTime');
+    if (el) el.textContent = 't = ' + fmt(parts.t || 0, 1) + ' с';
   }
 
   // =========================================================================
@@ -118,13 +128,22 @@
     lab.addLabel('Пружина с грузом', { x: 0, y: 5.8, z: 0, height: 0.34 });
     parts.valueLabel = {};
 
+    parts.t = 0;
     parts.ready = true;
     updateScene();
+
+    lab.onFrame(function (dt) {
+      if (!parts.ready || !state.running) return;
+      parts.t += dt;
+      if (parts.t > 8) parts.t = 0;
+      updateAnimTime();
+      updateScene();
+    });
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var x = extension();
+    var x = extension() * springFactor();
     var springLen = 1.4 + x * STATE_SCALE;
     var springBottom = TOP_Y - springLen;
     var i;
@@ -136,7 +155,7 @@
     parts.hook.position.y = springBottom - 0.1;
     parts.weight.position.y = springBottom - 0.2 - 0.25;
 
-    setLabel(parts.valueLabel, 'x = ' + fmt(x * 100, 2) + ' см', 1.3, 3.3, 0, 0.32);
+    setLabel(parts.valueLabel, 'x = ' + fmt(extension() * 100, 2) + ' см', 1.3, 3.3, 0, 0.32);
   }
 
   // =========================================================================
@@ -271,6 +290,7 @@
     if (massRange) {
       massRange.addEventListener('input', function () {
         state.mass = Number(massRange.value);
+        parts.t = 0;
         updateReadouts();
       });
     }
@@ -279,7 +299,17 @@
     if (stiffRange) {
       stiffRange.addEventListener('input', function () {
         state.k = Number(stiffRange.value);
+        parts.t = 0;
         updateReadouts();
+      });
+    }
+
+    var animToggle = $('animToggle');
+    if (animToggle) {
+      animToggle.addEventListener('click', function () {
+        state.running = !state.running;
+        animToggle.textContent = state.running ? 'Пауза' : 'Старт';
+        animToggle.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
 

@@ -83,10 +83,6 @@
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
           <span>Информатика</span>
         </a>
-        <a href="../../sandbox/index.html" class="nav-link nav-link--sandbox">
-          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-cube"/></svg>
-          <span>3D-Песочница</span>
-        </a>
         <a href="../../settings.html" class="nav-link">
           <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
           <span>Настройки</span>
@@ -135,6 +131,10 @@
             <label for="arm2Range">Правое плечо l₂</label>
             <output id="arm2Out" for="arm2Range">1 м</output>
             <input id="arm2Range" type="range" min="0.1" max="2" step="0.1" value="1">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
           </div>
           <p class="panel-note">Рычаг будет в равновесии, если момент силы слева равен моменту силы справа: F₁ · l₁ = F₂ · l₂. Вторая сила подбирается автоматически.</p>
         </section>
