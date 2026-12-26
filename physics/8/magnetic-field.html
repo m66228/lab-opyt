@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Магнитное поле. Поле Земли — Физика 8 — 3D-Лаборатория „Опыт“</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <!-- Общий скрытый набор SVG-иконок -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M9 3h6"/>
+      <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="icon-physics" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.6"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+    </symbol>
+    <symbol id="icon-chemistry" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.2"/>
+      <circle cx="6.5" cy="16.5" r="2.2"/>
+      <circle cx="17.5" cy="16.5" r="2.2"/>
+      <path d="M10.9 7.9L7.6 14.6"/>
+      <path d="M13.1 7.9l3.3 6.7"/>
+      <path d="M8.7 16.5h6.6"/>
+    </symbol>
+    <symbol id="icon-informatics" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24">
+      <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+      <path d="M12 12l8-5"/>
+      <path d="M12 12v9.5"/>
+      <path d="M12 12L4 7"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"/>
+      <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">
+        <svg class="icon icon-logo" aria-hidden="true"><use href="#icon-logo"/></svg>
+        <span>3D-Лаборатория „Опыт“</span>
+      </a>
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+        <a href="../../physics/index.html" class="nav-link active" aria-current="page">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Физика</span>
+        </a>
+        <a href="../../chemistry/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-chemistry"/></svg>
+          <span>Химия</span>
+        </a>
+        <a href="../../informatics/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
+          <span>Информатика</span>
+        </a>
+        <a href="../../settings.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основное содержимое -->
+  <main>
+    <div class="container">
+      <a class="topic-back" href="index.html">
+        <svg class="icon icon-btn" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        <span>Физика · 8 класс</span>
+      </a>
+
+      <div class="page-header">
+        <h1>
+          <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Магнитное поле. Поле Земли</span>
+        </h1>
+        <p>§29 · Линии поля и компас</p>
+      </div>
+
+      <!-- 3D-сцена и параметры -->
+      <div class="topic-layout">
+        <section class="panel">
+          <h2 class="panel-title">3D-лаборатория: компас около полосового магнита</h2>
+          <div class="lab-stage" id="scene3d" aria-label="3D-модель: полосовой магнит и компас; стрелка компаса поворачивается по линиям магнитного поля"></div>
+          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Положение компаса</h2>
+          <div class="control-row">
+            <label for="phiRange">Угол положения компаса φ</label>
+            <output id="phiOut" for="phiRange">90°</output>
+            <input id="phiRange" type="range" min="0" max="360" step="15" value="90">
+          </div>
+          <div class="control-row">
+            <label for="rRange">Расстояние от магнита r</label>
+            <output id="rOut" for="rRange">3 см</output>
+            <input id="rRange" type="range" min="1" max="8" step="0.5" value="3">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
+          </div>
+          <p class="panel-note">Вокруг любого магнита есть магнитное поле. Линии магнитного поля выходят из северного полюса и входят в южный. Магнитная стрелка компаса поворачивается вдоль линии поля. У Земли тоже есть магнитное поле: по нему ориентируется компас.</p>
+        </section>
+      </div>
+
+      <!-- График и живой расчёт -->
+      <div class="topic-layout topic-block">
+        <section class="panel">
+          <h2 class="panel-title">График: индукция поля B от расстояния r</h2>
+          <div class="graph-wrap">
+            <canvas id="graphMain" aria-label="График зависимости индукции магнитного поля магнита от расстояния до него"></canvas>
+          </div>
+          <p class="panel-note">Поле магнита быстро убывает с расстоянием: в модели B ~ 1/r³. На расстоянии 2r поле слабее в 8 раз.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Живой расчёт</h2>
+          <div class="formula-list" aria-live="polite">
+            <div class="formula-line">
+              <span>Индукция поля магнита: B = 100 · √(1 + 3·cos²φ) / r³</span>
+              <strong id="f1">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Угол поворота стрелки от оси магнита: α = atan2(3·cosφ·sinφ, 3·cos²φ − 1)</span>
+              <strong id="f2">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Поле на расстоянии 2r</span>
+              <strong id="f3">—</strong>
+            </div>
+          </div>
+
+          <div class="formula-list formula-list--spaced">
+            <div class="formula-line is-note">φ — угол между осью магнита и направлением на компас</div>
+            <div class="formula-line is-note">B — индукция магнитного поля, мТл; r — расстояние от центра магнита, см</div>
+            <div class="formula-line is-note">Линии поля выходят из северного полюса (N) и входят в южный (S)</div>
+            <div class="formula-line is-note">Магнитное поле Земли защищает планету от заряженных частиц Солнца; компас показывает направление поля</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Главный вывод -->
+      <section class="panel topic-block">
+        <h2 class="panel-title">Главный вывод</h2>
+        <div class="conclusion">
+          <p><strong>Магнитное поле</strong> — особый вид материи, которое существует вокруг магнитов, проводников с током и движущихся заряженных частиц. Оно действует на магнитные стрелки и другие магниты.</p>
+          <p>Линии магнитного поля выходят из северного полюса магнита и входят в южный. Чем гуще линии, тем сильнее поле. Поле убывает с расстоянием.</p>
+          <p>Земля — большой магнит: её магнитное поле направляет стрелку компаса. Северный магнитный полюс Земли находится вблизи Южного географического полюса, а южный магнитный — вблизи Северного.</p>
+        </div>
+      </section>
+
+      <!-- Пример решения задачи -->
+      <section class="panel topic-block">
+        <div class="solution-head">
+          <h2 class="panel-title">Пример решения задачи</h2>
+          <button type="button" class="btn btn-secondary" id="solutionToggle" aria-expanded="false" aria-controls="solutionBody">Показать решение</button>
+        </div>
+        <p class="solution-problem">На расстоянии 2 см от магнита индукция поля равна 4 мТл. Какой будет индукция на расстоянии 4 см? Поле магнита убывает обратно пропорционально кубу расстояния.</p>
+        <div class="solution-body" id="solutionBody">
+          <ol class="solution-steps">
+            <li>Индукция поля магнита: B ~ 1 / r³.</li>
+            <li>Расстояние увеличилось в 2 раза: r₂ / r₁ = 4 / 2 = 2.</li>
+            <li>Поле уменьшится в 2³ = 8 раз: B₂ = B₁ / 8.</li>
+            <li>Подставим значения: B₂ = 4 / 8 = 0,5 мТл.</li>
+          </ol>
+          <div class="solution-answer">Ответ: на расстоянии 4 см индукция поля будет 0,5 мТл.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 3D-Лаборатория „Опыт“
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../../script.js"></script>
+  <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/physics-8-core.js"></script>
+  <script src="../../js/topics/physics-8-magnetic-field.js"></script>
+</body>
+</html>

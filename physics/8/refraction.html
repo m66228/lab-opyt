@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Преломление света — Физика 8 — 3D-Лаборатория „Опыт“</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <!-- Общий скрытый набор SVG-иконок -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M9 3h6"/>
+      <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="icon-physics" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.6"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+    </symbol>
+    <symbol id="icon-chemistry" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.2"/>
+      <circle cx="6.5" cy="16.5" r="2.2"/>
+      <circle cx="17.5" cy="16.5" r="2.2"/>
+      <path d="M10.9 7.9L7.6 14.6"/>
+      <path d="M13.1 7.9l3.3 6.7"/>
+      <path d="M8.7 16.5h6.6"/>
+    </symbol>
+    <symbol id="icon-informatics" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24">
+      <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+      <path d="M12 12l8-5"/>
+      <path d="M12 12v9.5"/>
+      <path d="M12 12L4 7"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"/>
+      <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">
+        <svg class="icon icon-logo" aria-hidden="true"><use href="#icon-logo"/></svg>
+        <span>3D-Лаборатория „Опыт“</span>
+      </a>
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+        <a href="../../physics/index.html" class="nav-link active" aria-current="page">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Физика</span>
+        </a>
+        <a href="../../chemistry/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-chemistry"/></svg>
+          <span>Химия</span>
+        </a>
+        <a href="../../informatics/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
+          <span>Информатика</span>
+        </a>
+        <a href="../../settings.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основное содержимое -->
+  <main>
+    <div class="container">
+      <a class="topic-back" href="index.html">
+        <svg class="icon icon-btn" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        <span>Физика · 8 класс</span>
+      </a>
+
+      <div class="page-header">
+        <h1>
+          <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Преломление света</span>
+        </h1>
+        <p>§36 · sin α / sin β = n</p>
+      </div>
+
+      <!-- 3D-сцена и параметры -->
+      <div class="topic-layout">
+        <section class="panel">
+          <h2 class="panel-title">3D-лаборатория: преломление луча на границе сред</h2>
+          <div class="lab-stage" id="scene3d" aria-label="3D-модель: луч света переходит из воздуха в воду или стекло и меняет направление"></div>
+          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Среда и угол падения</h2>
+          <div class="control-row">
+            <label for="mediumSelect">Среда</label>
+            <select id="mediumSelect">
+              <option value="water">Вода (n = 1,33)</option>
+              <option value="glass">Стекло (n = 1,5)</option>
+              <option value="diamond">Алмаз (n = 2,42)</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="angleRange">Угол падения α</label>
+            <output id="angleOut" for="angleRange">45°</output>
+            <input id="angleRange" type="range" min="0" max="80" step="5" value="45">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
+          </div>
+          <p class="panel-note">На границе двух сред свет частично отражается, а частично проходит в другую среду и меняет направление. Это преломление. Отношение синуса угла падения к синусу угла преломления равно показателю преломления второй среды относительно первой: sin α / sin β = n.</p>
+        </section>
+      </div>
+
+      <!-- График и живой расчёт -->
+      <div class="topic-layout topic-block">
+        <section class="panel">
+          <h2 class="panel-title">График: угол преломления β от угла падения α</h2>
+          <div class="graph-wrap">
+            <canvas id="graphMain" aria-label="График зависимости угла преломления от угла падения при переходе света из воздуха в среду"></canvas>
+          </div>
+          <p class="panel-note">Угол преломления меньше угла падения: в более плотной среде луч идёт ближе к перпендикуляру. Чем больше n, тем сильнее луч отклоняется.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Живой расчёт</h2>
+          <div class="formula-list" aria-live="polite">
+            <div class="formula-line">
+              <span>Угол преломления: β = arcsin(sin α / n)</span>
+              <strong id="f1">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Скорость света в среде: v = c / n</span>
+              <strong id="f2">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Показатель преломления n</span>
+              <strong id="f3">—</strong>
+            </div>
+          </div>
+
+          <div class="formula-list formula-list--spaced">
+            <div class="formula-line is-note">n — показатель преломления среды: вода 1,33, стекло 1,5, алмаз 2,42</div>
+            <div class="formula-line is-note">sin α / sin β = n — закон преломления света</div>
+            <div class="formula-line is-note">Угол падения α и угол преломления β отсчитывают от перпендикуляра к границе сред</div>
+            <div class="formula-line is-note">c = 3·10⁸ м/с; в среде скорость света меньше: v = c / n</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Главный вывод -->
+      <section class="panel topic-block">
+        <h2 class="panel-title">Главный вывод</h2>
+        <div class="conclusion">
+          <p><strong>Преломление света</strong> — изменение направления луча при переходе из одной среды в другую. Причина — разная скорость света в разных средах.</p>
+          <p>Закон преломления: отношение синуса угла падения к синусу угла преломления равно относительному показателю преломления n: sin α / sin β = n. Лучи и перпендикуляр лежат в одной плоскости.</p>
+          <p>При переходе в более плотную среду луч идёт ближе к перпендикуляру, а скорость света уменьшается: v = c / n. При переходе из более плотной среды в менее плотную луч, наоборот, удаляется от перпендикуляра.</p>
+        </div>
+      </section>
+
+      <!-- Пример решения задачи -->
+      <section class="panel topic-block">
+        <div class="solution-head">
+          <h2 class="panel-title">Пример решения задачи</h2>
+          <button type="button" class="btn btn-secondary" id="solutionToggle" aria-expanded="false" aria-controls="solutionBody">Показать решение</button>
+        </div>
+        <p class="solution-problem">Луч света падает из воздуха на поверхность воды под углом 30°. Показатель преломления воды n = 1,33. Найдите угол преломления.</p>
+        <div class="solution-body" id="solutionBody">
+          <ol class="solution-steps">
+            <li>Закон преломления: sin α / sin β = n.</li>
+            <li>Выразим синус угла преломления: sin β = sin α / n.</li>
+            <li>Подставим значения: sin β = sin 30° / 1,33 = 0,5 / 1,33 ≈ 0,376.</li>
+            <li>По таблице: β = arcsin(0,376) ≈ 22°. Луч пошёл ближе к перпендикуляру.</li>
+          </ol>
+          <div class="solution-answer">Ответ: угол преломления примерно 22°.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 3D-Лаборатория „Опыт“
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../../script.js"></script>
+  <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/physics-8-core.js"></script>
+  <script src="../../js/topics/physics-8-refraction.js"></script>
+</body>
+</html>

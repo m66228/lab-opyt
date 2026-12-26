@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Теплопроводность — Физика 8 — 3D-Лаборатория „Опыт“</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <!-- Общий скрытый набор SVG-иконок -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M9 3h6"/>
+      <path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="icon-physics" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.6"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+    </symbol>
+    <symbol id="icon-chemistry" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="2.2"/>
+      <circle cx="6.5" cy="16.5" r="2.2"/>
+      <circle cx="17.5" cy="16.5" r="2.2"/>
+      <path d="M10.9 7.9L7.6 14.6"/>
+      <path d="M13.1 7.9l3.3 6.7"/>
+      <path d="M8.7 16.5h6.6"/>
+    </symbol>
+    <symbol id="icon-informatics" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24">
+      <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+      <path d="M12 12l8-5"/>
+      <path d="M12 12v9.5"/>
+      <path d="M12 12L4 7"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"/>
+      <path d="M11 6l-6 6 6 6"/>
+    </symbol>
+  </svg>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="logo">
+        <svg class="icon icon-logo" aria-hidden="true"><use href="#icon-logo"/></svg>
+        <span>3D-Лаборатория „Опыт“</span>
+      </a>
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Открыть меню"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+        <a href="../../physics/index.html" class="nav-link active" aria-current="page">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Физика</span>
+        </a>
+        <a href="../../chemistry/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-chemistry"/></svg>
+          <span>Химия</span>
+        </a>
+        <a href="../../informatics/index.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-informatics"/></svg>
+          <span>Информатика</span>
+        </a>
+        <a href="../../settings.html" class="nav-link">
+          <svg class="icon icon-nav" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основное содержимое -->
+  <main>
+    <div class="container">
+      <a class="topic-back" href="index.html">
+        <svg class="icon icon-btn" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+        <span>Физика · 8 класс</span>
+      </a>
+
+      <div class="page-header">
+        <h1>
+          <svg class="icon icon-title" aria-hidden="true"><use href="#icon-physics"/></svg>
+          <span>Теплопроводность</span>
+        </h1>
+        <p>§3 · Перенос энергии частицами без перемещения вещества</p>
+      </div>
+
+      <!-- 3D-сцена и параметры -->
+      <div class="topic-layout">
+        <section class="panel">
+          <h2 class="panel-title">3D-лаборатория: нагрев стержня с одного конца</h2>
+          <div class="lab-stage" id="scene3d" aria-label="3D-модель: металлический стержень, нагретый с левого конца, тепло идёт вдоль стержня"></div>
+          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Материал и нагрев</h2>
+          <div class="control-row">
+            <label for="matSelect">Материал стержня</label>
+            <select id="matSelect">
+              <option value="copper">Медь</option>
+              <option value="aluminium">Алюминий</option>
+              <option value="steel">Сталь</option>
+              <option value="glass">Стекло</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="timeRange">Время нагрева t</label>
+            <output id="timeOut" for="timeRange">300 с</output>
+            <input id="timeRange" type="range" min="0" max="600" step="10" value="300">
+          </div>
+          <div class="control-row">
+            <label for="tempRange">Температура горячего конца Tг</label>
+            <output id="tempOut" for="tempRange">300 °C</output>
+            <input id="tempRange" type="range" min="100" max="500" step="10" value="300">
+          </div>
+          <div class="anim-bar">
+            <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>
+            <output id="animTime" class="anim-time">t = 0,0 с</output>
+          </div>
+          <p class="panel-note">Теплопроводность — перенос энергии частицами от более нагретой части тела к менее нагретой. Вещество при этом не перемещается. У металлов теплопроводность высокая, у стекла и дерева — низкая.</p>
+        </section>
+      </div>
+
+      <!-- График и живой расчёт -->
+      <div class="topic-layout topic-block">
+        <section class="panel">
+          <h2 class="panel-title">График: температура T вдоль стержня</h2>
+          <div class="graph-wrap">
+            <canvas id="graphMain" aria-label="График зависимости температуры стержня от расстояния до горячего конца"></canvas>
+          </div>
+          <p class="panel-note">Чем дальше от нагретого конца, тем ниже температура. У меди тепло уходит дальше, чем у стали: частицы меди передают энергию быстрее.</p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Живой расчёт</h2>
+          <div class="formula-list" aria-live="polite">
+            <div class="formula-line">
+              <span>Температура на расстоянии x = 0,3 м от горячего конца</span>
+              <strong id="f1">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Глубина проникновения тепла L = √(2 · a · t)</span>
+              <strong id="f2">—</strong>
+            </div>
+            <div class="formula-line">
+              <span>Нагрев конца стержня: ΔT = T(0,3 м) − 20 °C</span>
+              <strong id="f3">—</strong>
+            </div>
+          </div>
+
+          <div class="formula-list formula-list--spaced">
+            <div class="formula-line is-note">T(x) = T₀ + (Tг − T₀) · e^(−x / L), где T₀ = 20 °C — начальная температура</div>
+            <div class="formula-line is-note">L = √(2 · a · t) — глубина проникновения тепла за время t</div>
+            <div class="formula-line is-note">a — температуропроводность: медь 1,1·10⁻⁴, алюминий 8,8·10⁻⁵, сталь 1,2·10⁻⁵, стекло 3,4·10⁻⁷ м²/с</div>
+            <div class="formula-line is-note">Длина стержня 0,5 м. Тепло идёт от горячего конца к холодному</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Главный вывод -->
+      <section class="panel topic-block">
+        <h2 class="panel-title">Главный вывод</h2>
+        <div class="conclusion">
+          <p><strong>Теплопроводность</strong> — это перенос энергии от более нагретой части тела к менее нагретой. Частицы передают энергию соседним частицам, а само вещество не перемещается.</p>
+          <p>Разные вещества проводят тепло по-разному. Металлы (медь, алюминий, сталь) проводят тепло хорошо, а стекло, дерево, пластмасса — плохо.</p>
+          <p>При теплопроводности температура быстрее выравнивается в металлах. В вакууме теплопроводность невозможна, потому что там нет частиц.</p>
+        </div>
+      </section>
+
+      <!-- Пример решения задачи -->
+      <section class="panel topic-block">
+        <div class="solution-head">
+          <h2 class="panel-title">Пример решения задачи</h2>
+          <button type="button" class="btn btn-secondary" id="solutionToggle" aria-expanded="false" aria-controls="solutionBody">Показать решение</button>
+        </div>
+        <p class="solution-problem">Медный стержень нагрели с одного конца до 300 °C. Начальная температура стержня 20 °C, температуропроводность меди a = 1,1·10⁻⁴ м²/с. Найдите температуру на расстоянии 0,3 м от горячего конца через 600 с.</p>
+        <div class="solution-body" id="solutionBody">
+          <ol class="solution-steps">
+            <li>Глубина проникновения тепла: L = √(2 · a · t) = √(2 · 1,1·10⁻⁴ · 600) = √0,132 ≈ 0,363 м.</li>
+            <li>Температура на расстоянии x: T = T₀ + (Tг − T₀) · e^(−x / L).</li>
+            <li>Подставим значения: T = 20 + (300 − 20) · e^(−0,3 / 0,363) = 20 + 280 · e^(−0,826).</li>
+            <li>e^(−0,826) ≈ 0,438, поэтому T ≈ 20 + 280 · 0,438 ≈ 142,6 °C.</li>
+          </ol>
+          <div class="solution-answer">Ответ: примерно 143 °C. За 600 с тепло в меди прошло почти через весь стержень.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 3D-Лаборатория „Опыт“
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../../script.js"></script>
+  <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/physics-8-core.js"></script>
+  <script src="../../js/topics/physics-8-conductivity.js"></script>
+</body>
+</html>
