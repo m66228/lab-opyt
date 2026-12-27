@@ -29,6 +29,21 @@
   function n() { return state.m / state.M; }
   function N() { return n() * NA; }
 
+  function niceStep(range) {
+    if (!(range > 0)) range = 1;
+    var raw = range / 5;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var k = raw / p;
+    var m = k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10;
+    return m * p;
+  }
+  function axDigits(step) {
+    if (step >= 1) return 0;
+    if (step >= 0.1) return 1;
+    if (step >= 0.01) return 2;
+    return 3;
+  }
+
   function makeGraph(id, draw) {
     var canvas = $(id);
     if (!canvas) return null;
@@ -105,16 +120,40 @@
   }
 
   function drawGraph(ctx, w, h, c) {
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 10, xStep: 2, yMin: 0, yMax: 60, xLabel: 'n, моль', yLabel: 'N, ×10²³' });
+    // Каждый режим строит свою зависимость:
+    // 0) n = m/M  →  n(m);   1) N = n·N_A  →  N(n);   2) сравнение  →  N(m)
+    var mm = state.m, MM = state.M, nn = n();
+    var xMax, yMax, xLabel, yLabel, fn, px, py;
+    if (state.mode === 0) {
+      xMax = Math.max(2, mm * 1.25); yMax = xMax / MM;
+      xLabel = 'm, г'; yLabel = 'n, моль';
+      fn = function (x) { return x / MM; };
+      px = mm; py = mm / MM;
+    } else if (state.mode === 1) {
+      xMax = Math.max(0.5, nn * 1.25); yMax = xMax * 6.02;
+      xLabel = 'n, моль'; yLabel = 'N, ×10²³';
+      fn = function (x) { return x * 6.02; };
+      px = nn; py = nn * 6.02;
+    } else {
+      xMax = Math.max(2, mm * 1.25); yMax = (xMax / MM) * 6.02;
+      xLabel = 'm, г'; yLabel = 'N, ×10²³';
+      fn = function (x) { return (x / MM) * 6.02; };
+      px = mm; py = (mm / MM) * 6.02;
+    }
+    var xs = niceStep(xMax), ys = niceStep(yMax);
+    var xd = axDigits(xs), yd = axDigits(ys);
+    var g = frame(ctx, w, h, {
+      c: c, xMin: 0, xMax: xMax, xStep: xs, yMin: 0, yMax: yMax, yStep: ys,
+      xFmt: function (v) { return fmt(v, xd); }, yFmt: function (v) { return fmt(v, yd); },
+      xLabel: xLabel, yLabel: yLabel
+    });
     if (g.plotW <= 10) return;
-    // N = n·N_A  (в единицах 10²³: N×10⁻²³ = 6,02·n)
     ctx.strokeStyle = c.accent; ctx.lineWidth = 2.5; ctx.beginPath();
     ctx.moveTo(g.xOf(0), g.yOf(0));
-    ctx.lineTo(g.xOf(10), g.yOf(10 * 6.02));
+    ctx.lineTo(g.xOf(xMax), g.yOf(fn(xMax)));
     ctx.stroke();
-    var nn = Math.min(10, n());
-    var yy = Math.min(60, n() * 6.02);
-    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(g.xOf(nn), g.yOf(yy), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c.accent; ctx.beginPath();
+    ctx.arc(g.xOf(px), g.yOf(py), 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
   }
 

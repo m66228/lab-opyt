@@ -15,9 +15,9 @@
   var lab = null, parts = { label: {}, label2: {}, ready: false, groups: [] };
   var graph = null;
 
-  var MODES = ['H₂O', 'CO₂', 'CH₄'];
+  var MODES = ['H₂O', 'CO₂', 'CH₄', 'NH₃', 'H₂S', 'SO₂', 'CaCO₃'];
 
-  // Соединения: Ar(H)=1, Ar(C)=12, Ar(O)=16
+  // Соединения: Ar(H)=1, Ar(C)=12, Ar(N)=14, Ar(O)=16, Ar(S)=32, Ar(Ca)=40
   var COMPS = [
     {
       name: 'H₂O', mr: 18, mrExpr: '2·1+16',
@@ -36,6 +36,30 @@
       els: [{ sym: 'C', n: 1, ar: 12 }, { sym: 'H', n: 4, ar: 1 }],
       atoms: [{ el: 'C', x: 0, y: 0, z: 0 }, { el: 'H', x: 0.6, y: 0.5, z: 0.4 }, { el: 'H', x: -0.6, y: 0.5, z: -0.4 }, { el: 'H', x: 0.6, y: -0.5, z: -0.4 }, { el: 'H', x: -0.6, y: -0.5, z: 0.4 }],
       bonds: [[0, 1], [0, 2], [0, 3], [0, 4]]
+    },
+    {
+      name: 'NH₃', mr: 17, mrExpr: '14+3·1',
+      els: [{ sym: 'N', n: 1, ar: 14 }, { sym: 'H', n: 3, ar: 1 }],
+      atoms: [{ el: 'N', x: 0, y: 0.14, z: 0 }, { el: 'H', x: -0.55, y: -0.34, z: 0.22 }, { el: 'H', x: 0.55, y: -0.34, z: 0.22 }, { el: 'H', x: 0, y: -0.34, z: -0.5 }],
+      bonds: [[0, 1], [0, 2], [0, 3]]
+    },
+    {
+      name: 'H₂S', mr: 34, mrExpr: '2·1+32',
+      els: [{ sym: 'H', n: 2, ar: 1 }, { sym: 'S', n: 1, ar: 32 }],
+      atoms: [{ el: 'S', x: 0, y: 0.12, z: 0 }, { el: 'H', x: -0.62, y: -0.24, z: 0 }, { el: 'H', x: 0.62, y: -0.24, z: 0 }],
+      bonds: [[0, 1], [0, 2]]
+    },
+    {
+      name: 'SO₂', mr: 64, mrExpr: '32+2·16',
+      els: [{ sym: 'S', n: 1, ar: 32 }, { sym: 'O', n: 2, ar: 16 }],
+      atoms: [{ el: 'S', x: 0, y: 0.16, z: 0 }, { el: 'O', x: -0.78, y: -0.12, z: 0 }, { el: 'O', x: 0.78, y: -0.12, z: 0 }],
+      bonds: [[0, 1], [0, 2]]
+    },
+    {
+      name: 'CaCO₃', mr: 100, mrExpr: '40+12+3·16',
+      els: [{ sym: 'Ca', n: 1, ar: 40 }, { sym: 'C', n: 1, ar: 12 }, { sym: 'O', n: 3, ar: 16 }],
+      atoms: [{ el: 'Ca', x: -0.3, y: 0, z: 0 }, { el: 'C', x: 0.5, y: 0, z: 0 }, { el: 'O', x: 1.2, y: 0.36, z: 0 }, { el: 'O', x: 1.2, y: -0.36, z: 0 }, { el: 'O', x: 1.2, y: 0, z: 0.42 }],
+      bonds: [[0, 1], [1, 2], [1, 3], [1, 4]]
     }
   ];
 
@@ -47,6 +71,8 @@
     if (el === 'H') return 0xf1f5f9;
     if (el === 'C') return 0x334155;
     if (el === 'N') return 0x3b82f6;
+    if (el === 'S') return 0xfacc15;
+    if (el === 'Ca') return 0x64748b;
     return 0x94a3b8;
   }
   function elRadius(el) {
@@ -54,6 +80,8 @@
     if (el === 'C') return 0.33;
     if (el === 'N') return 0.32;
     if (el === 'O') return 0.3;
+    if (el === 'S') return 0.36;
+    if (el === 'Ca') return 0.42;
     return 0.26;
   }
   function barColor(sym) {
@@ -61,6 +89,8 @@
     if (sym === 'H') return '#cbd5e1';
     if (sym === 'C') return '#334155';
     if (sym === 'N') return '#3b82f6';
+    if (sym === 'S') return '#facc15';
+    if (sym === 'Ca') return '#64748b';
     return '#94a3b8';
   }
 

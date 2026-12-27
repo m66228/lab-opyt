@@ -13,18 +13,24 @@
   function sup(k) { var s = '', t = String(k); for (var i = 0; i < t.length; i++) s += SUP[+t[i]]; return s; }
   function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
 
-  var MODES = ["HCl", "H₂SO₄", "HNO₃"];
+  var MODES = ["HCl", "H₂SO₄", "HNO₃", "H₃PO₄", "H₂CO₃", "H₂S"];
   // основность (число атомов H, дающих H⁺) и тип кислоты
   var ACID = [
     { name: 'HCl', base: 1, anion: 'Cl⁻', O: false, ic: 0x22c55e },
     { name: 'H₂SO₄', base: 2, anion: 'SO₄²⁻', O: true, ic: 0xf59e0b },
-    { name: 'HNO₃', base: 1, anion: 'NO₃⁻', O: true, ic: 0x3b82f6 }
+    { name: 'HNO₃', base: 1, anion: 'NO₃⁻', O: true, ic: 0x3b82f6 },
+    { name: 'H₃PO₄', base: 3, anion: 'PO₄³⁻', O: true, ic: 0xa855f7 },
+    { name: 'H₂CO₃', base: 2, anion: 'CO₃²⁻', O: true, ic: 0x14b8a6 },
+    { name: 'H₂S', base: 2, anion: 'S²⁻', O: false, ic: 0xeab308 }
   ];
-  var EQ = ['HCl → H⁺ + Cl⁻', 'H₂SO₄ → 2H⁺ + SO₄²⁻', 'HNO₃ → H⁺ + NO₃⁻'];
+  var EQ = ['HCl → H⁺ + Cl⁻', 'H₂SO₄ → 2H⁺ + SO₄²⁻', 'HNO₃ → H⁺ + NO₃⁻', 'H₃PO₄ → 3H⁺ + PO₄³⁻', 'H₂CO₃ → 2H⁺ + CO₃²⁻', 'H₂S → 2H⁺ + S²⁻'];
   var TYPE = [
     'одноосновная, бескислородная',
     'двухосновная, кислородсодержащая',
-    'одноосновная, кислородсодержащая'
+    'одноосновная, кислородсодержащая',
+    'трёхосновная, кислородсодержащая',
+    'двухосновная, кислородсодержащая',
+    'двухосновная, бескислородная'
   ];
 
   var state = { mode: 0, a: 5, b: 80, running: true, animT: 0 };
@@ -196,7 +202,7 @@
     }
     animate();
     setLabel(lab, parts.label, aAcid().name + ' — ' + (aAcid().O ? 'кислородсодержащая' : 'бескислородная'), 0, 2.75, 0, 0.26);
-    setLabel(lab, parts.label2, EQUOT, 0, 2.4, 0, 0);
+    setLabel(lab, parts.label2, EQ[state.mode] || EQ[0], 0, 2.4, 0, 0);
   }
 
   function init() {

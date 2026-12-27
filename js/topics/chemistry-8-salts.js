@@ -18,7 +18,22 @@
   };
   var graph = null;
 
-  var MODES = ["NaCl", "CaCO₃", "CuSO₄"];
+  // Данные солей: M — молярная масса; S(t) = s0 + sK·t (не ниже sMin), г/100 г воды.
+  var SALTS = [
+    { name: 'NaCl', M: 58.5, soluble: true, s0: 35.7, sK: 0.02, sMin: 0.4, cat: 0x818cf8, an: 0x22c55e, liq: 0xdbeafe, eq: 'NaCl = Na⁺ + Cl⁻', comp: 'металл Na + кислотный остаток Cl', note: 'растворимая, белая' },
+    { name: 'KCl', M: 74.5, soluble: true, s0: 28, sK: 0.25, sMin: 0.4, cat: 0xf472b6, an: 0x22c55e, liq: 0xdbeafe, eq: 'KCl = K⁺ + Cl⁻', comp: 'металл K + кислотный остаток Cl', note: 'растворимая, белая' },
+    { name: 'CaCO₃', M: 100, soluble: false, s0: 1.4, sK: -0.005, sMin: 0.4, cat: 0xf8fafc, an: 0xfbbf24, liq: 0xeef2f6, eq: 'CaCO₃ — нерастворимая соль', comp: 'металл Ca + кислотный остаток CO₃', note: 'нерастворимая, белая' },
+    { name: 'Na₂CO₃', M: 106, soluble: true, s0: 7, sK: 0.45, sMin: 0.4, cat: 0x818cf8, an: 0xfbbf24, liq: 0xdbeafe, eq: 'Na₂CO₃ = 2Na⁺ + CO₃²⁻', comp: 'металл Na + кислотный остаток CO₃', note: 'растворимая, белая' },
+    { name: 'BaSO₄', M: 233, soluble: false, s0: 0.05, sK: -0.0002, sMin: 0.02, cat: 0xfbbf24, an: 0xf59e0b, liq: 0xeef2f6, eq: 'BaSO₄ — нерастворимая соль', comp: 'металл Ba + кислотный остаток SO₄', note: 'нерастворимая, белая' },
+    { name: 'CuSO₄', M: 160, soluble: true, s0: 14, sK: 0.35, sMin: 0.4, cat: 0x38bdf8, an: 0xfbbf24, liq: 0x3b82f6, eq: 'CuSO₄ = Cu²⁺ + SO₄²⁻', comp: 'металл Cu + кислотный остаток SO₄', note: 'растворимая, синяя' },
+    { name: 'Na₂SO₄', M: 142, soluble: true, s0: 5, sK: 0.4, sMin: 0.4, cat: 0x818cf8, an: 0xfbbf24, liq: 0xdbeafe, eq: 'Na₂SO₄ = 2Na⁺ + SO₄²⁻', comp: 'металл Na + кислотный остаток SO₄', note: 'растворимая, белая' },
+    { name: 'KNO₃', M: 101, soluble: true, s0: 13, sK: 2.1, sMin: 0.4, cat: 0xf472b6, an: 0x3b82f6, liq: 0xdbeafe, eq: 'KNO₃ = K⁺ + NO₃⁻', comp: 'металл K + кислотный остаток NO₃', note: 'растворимая, белая' },
+    { name: 'AgNO₃', M: 170, soluble: true, s0: 122, sK: 2.5, sMin: 0.4, cat: 0xcbd5e1, an: 0x3b82f6, liq: 0xdbeafe, eq: 'AgNO₃ = Ag⁺ + NO₃⁻', comp: 'металл Ag + кислотный остаток NO₃', note: 'растворимая, белая' },
+    { name: 'CaCl₂', M: 111, soluble: true, s0: 60, sK: 0.6, sMin: 0.4, cat: 0xf8fafc, an: 0x22c55e, liq: 0xdbeafe, eq: 'CaCl₂ = Ca²⁺ + 2Cl⁻', comp: 'металл Ca + кислотный остаток Cl', note: 'растворимая, белая' },
+    { name: 'FeCl₃', M: 162.5, soluble: true, s0: 74, sK: 0.5, sMin: 0.4, cat: 0xb45309, an: 0x22c55e, liq: 0xfed7aa, eq: 'FeCl₃ = Fe³⁺ + 3Cl⁻', comp: 'металл Fe + кислотный остаток Cl', note: 'растворимая, жёлто-бурая' }
+  ];
+  var MODES = SALTS.map(function (s) { return s.name; });
+  function salt() { return SALTS[state.mode] || SALTS[0]; }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -103,24 +118,12 @@
     return m * p;
   }
 
-  function molarMass() { return state.mode === 0 ? 58.5 : state.mode === 1 ? 100 : 160; }
-  function soluble() { return state.mode !== 1; }
+  function molarMass() { return salt().M; }
+  function soluble() { return !!salt().soluble; }
   // Растворимость S, г на 100 г воды (при t °C)
-  function solubilityAt(t) {
-    if (state.mode === 0) return 35.7 + 0.02 * t;        // NaCl — почти не меняется
-    if (state.mode === 1) return Math.max(0.4, 1.4 - 0.005 * t); // CaCO₃ — очень мала
-    return 20 + 0.35 * t;                                // CuSO₄ — растёт с температурой
-  }
-  function equation() {
-    if (state.mode === 0) return 'NaCl = Na⁺ + Cl⁻';
-    if (state.mode === 1) return 'CaCO₃ — нерастворимая соль';
-    return 'CuSO₄ = Cu²⁺ + SO₄²⁻';
-  }
-  function composition() {
-    if (state.mode === 0) return 'металл Na + кислотный остаток Cl';
-    if (state.mode === 1) return 'металл Ca + кислотный остаток CO₃';
-    return 'металл Cu + кислотный остаток SO₄';
-  }
+  function solubilityAt(t) { var s = salt(); return Math.max(s.sMin, s.s0 + s.sK * t); }
+  function equation() { return salt().eq; }
+  function composition() { return salt().comp; }
 
   function drawGraph(ctx, w, h, c) {
     var yMax = niceMax(solubilityAt(100));
@@ -214,10 +217,8 @@
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var catCol, anCol;
-    if (state.mode === 0) { catCol = 0x818cf8; anCol = 0x22c55e; }
-    else if (state.mode === 1) { catCol = 0xf8fafc; anCol = 0xfbbf24; }
-    else { catCol = 0x38bdf8; anCol = 0xfbbf24; }
+    var s = salt();
+    var catCol = s.cat, anCol = s.an;
     for (var i = 0; i < parts.grid.length; i++) {
       parts.grid[i].mesh.material.color.setHex(parts.grid[i].cation ? catCol : anCol);
     }
@@ -225,16 +226,10 @@
       parts.free[i].mesh.material.color.setHex(i % 2 ? anCol : catCol);
     }
     if (parts.liquid) {
-      if (state.mode === 0) parts.liquid.material.color.setHex(0xdbeafe);
-      else if (state.mode === 1) parts.liquid.material.color.setHex(0xeef2f6); // взвесь (белая)
-      else parts.liquid.material.color.setHex(0x3b82f6);                       // синий CuSO₄
+      parts.liquid.material.color.setHex(s.liq);
     }
     animate();
-    var txt;
-    if (state.mode === 0) txt = 'NaCl: Na⁺ + Cl⁻ — растворимая, белая';
-    else if (state.mode === 1) txt = 'CaCO₃: Ca²⁺ + CO₃²⁻ — нерастворимая, белая';
-    else txt = 'CuSO₄: Cu²⁺ + SO₄²⁻ — растворимая, синяя';
-    setLabel(lab, parts.label, txt, 0, 2.45, 0, 0.24);
+    setLabel(lab, parts.label, s.name + ': ' + (soluble() ? '' : 'осадок, ') + s.note, 0, 2.45, 0, 0.24);
   }
 
   function init() {

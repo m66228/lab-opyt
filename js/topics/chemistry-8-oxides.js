@@ -18,7 +18,12 @@
     { name: 'CO₂', M: 44, type: 'кислотный', kind: 'газ', color: 0x60a5fa },
     { name: 'SO₂', M: 64, type: 'кислотный', kind: 'газ', color: 0xfbbf24 },
     { name: 'CuO', M: 80, type: 'основной', kind: 'твёрдый', color: 0x1f2937 },
-    { name: 'CaO', M: 56, type: 'основной', kind: 'твёрдый', color: 0xf8fafc }
+    { name: 'CaO', M: 56, type: 'основной', kind: 'твёрдый', color: 0xf8fafc },
+    { name: 'Fe₂O₃', M: 160, type: 'основной', kind: 'твёрдый', color: 0x92400e },
+    { name: 'Na₂O', M: 62, type: 'основной', kind: 'твёрдый', color: 0xe2e8f0 },
+    { name: 'P₂O₅', M: 142, type: 'кислотный', kind: 'твёрдый', color: 0xf1f5f9 },
+    { name: 'SO₃', M: 80, type: 'кислотный', kind: 'газ', color: 0xfde68a },
+    { name: 'ZnO', M: 81, type: 'амфотерный', kind: 'твёрдый', color: 0xcbd5e1 }
   ];
 
   var state = { mode: 0, a: 3, b: 44, running: true, animT: 0, lastMode: -1 };

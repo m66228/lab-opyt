@@ -13,7 +13,7 @@
   var lab = null, parts = { label: {}, nodes: [], ring: null, ringSel: null, ready: false };
   var graph = null;
 
-  var MODES = ["H₂SO₄", "KMnO₄", "H₂O"];
+  var MODES = ["H₂SO₄", "KMnO₄", "H₂O", "HNO₃", "H₂CO₃", "H₃PO₄", "CaCO₃", "CH₄", "NH₃", "SO₃"];
   // данные по соединениям: атомы по типам со степенями окисления
   var COMPOUNDS = [
     {
@@ -37,6 +37,59 @@
       atoms: [
         { sym: 'H', ox: 1, count: 2 },
         { sym: 'O', ox: -2, count: 1, central: true }
+      ]
+    },
+    {
+      formula: 'HNO₃', central: 'N', centralOx: 5,
+      atoms: [
+        { sym: 'H', ox: 1, count: 1 },
+        { sym: 'N', ox: 5, count: 1, central: true },
+        { sym: 'O', ox: -2, count: 3 }
+      ]
+    },
+    {
+      formula: 'H₂CO₃', central: 'C', centralOx: 4,
+      atoms: [
+        { sym: 'H', ox: 1, count: 2 },
+        { sym: 'C', ox: 4, count: 1, central: true },
+        { sym: 'O', ox: -2, count: 3 }
+      ]
+    },
+    {
+      formula: 'H₃PO₄', central: 'P', centralOx: 5,
+      atoms: [
+        { sym: 'H', ox: 1, count: 3 },
+        { sym: 'P', ox: 5, count: 1, central: true },
+        { sym: 'O', ox: -2, count: 4 }
+      ]
+    },
+    {
+      formula: 'CaCO₃', central: 'C', centralOx: 4,
+      atoms: [
+        { sym: 'Ca', ox: 2, count: 1 },
+        { sym: 'C', ox: 4, count: 1, central: true },
+        { sym: 'O', ox: -2, count: 3 }
+      ]
+    },
+    {
+      formula: 'CH₄', central: 'C', centralOx: -4,
+      atoms: [
+        { sym: 'C', ox: -4, count: 1, central: true },
+        { sym: 'H', ox: 1, count: 4 }
+      ]
+    },
+    {
+      formula: 'NH₃', central: 'N', centralOx: -3,
+      atoms: [
+        { sym: 'N', ox: -3, count: 1, central: true },
+        { sym: 'H', ox: 1, count: 3 }
+      ]
+    },
+    {
+      formula: 'SO₃', central: 'S', centralOx: 6,
+      atoms: [
+        { sym: 'S', ox: 6, count: 1, central: true },
+        { sym: 'O', ox: -2, count: 3 }
       ]
     }
   ];
@@ -125,7 +178,7 @@
     var types = comp.atoms;
     var n = types.length;
     var g = frame(ctx, w, h, {
-      c: c, xMin: -0.5, xMax: n - 0.5, xStep: 1, yMin: -3, yMax: 7, yStep: 1,
+      c: c, xMin: -0.5, xMax: n - 0.5, xStep: 1, yMin: -5, yMax: 8, yStep: 1,
       xLabel: 'атом', yLabel: 'степень окисления',
       xFmt: function (v) { var i = Math.round(v); return (i >= 0 && i < n) ? (types[i].sym + '×' + types[i].count) : ''; }
     });

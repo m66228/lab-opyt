@@ -18,7 +18,22 @@
   };
   var graph = null;
 
-  var MODES = ["NaOH", "Ca(OH)₂", "Cu(OH)₂"];
+  // Данные оснований: nOH — число OH-групп, M — молярная масса, soluble — растворимость.
+  var BASES = [
+    { name: 'NaOH', nOH: 1, M: 40, soluble: true, cat: 0x818cf8, precip: 0xf1f5f9, liq: 0xdbeafe, eq: 'NaOH → Na⁺ + OH⁻', note: 'растворимое основание (щёлочь)' },
+    { name: 'KOH', nOH: 1, M: 56, soluble: true, cat: 0xf472b6, precip: 0xf1f5f9, liq: 0xdbeafe, eq: 'KOH → K⁺ + OH⁻', note: 'растворимое основание (щёлочь)' },
+    { name: 'LiOH', nOH: 1, M: 24, soluble: true, cat: 0xa78bfa, precip: 0xf1f5f9, liq: 0xdbeafe, eq: 'LiOH → Li⁺ + OH⁻', note: 'растворимое основание (щёлочь)' },
+    { name: 'Ca(OH)₂', nOH: 2, M: 74, soluble: true, cat: 0xf8fafc, precip: 0xf1f5f9, liq: 0xe0f2fe, eq: 'Ca(OH)₂ ⇄ Ca²⁺ + 2OH⁻', note: 'щёлочь, малорастворима' },
+    { name: 'Ba(OH)₂', nOH: 2, M: 171, soluble: true, cat: 0xfbbf24, precip: 0xf1f5f9, liq: 0xdbeafe, eq: 'Ba(OH)₂ → Ba²⁺ + 2OH⁻', note: 'сильная щёлочь' },
+    { name: 'Mg(OH)₂', nOH: 2, M: 58, soluble: false, cat: 0x94a3b8, precip: 0xf1f5f9, liq: 0xeef2f6, eq: 'Mg(OH)₂↓ — нерастворимое основание', note: 'нерастворимое основание, белый осадок' },
+    { name: 'Cu(OH)₂', nOH: 2, M: 98, soluble: false, cat: 0x38bdf8, precip: 0x38bdf8, liq: 0xbae6fd, eq: 'Cu(OH)₂↓ — нерастворимое основание', note: 'нерастворимое основание, голубой осадок' },
+    { name: 'Fe(OH)₂', nOH: 2, M: 90, soluble: false, cat: 0x86efac, precip: 0x86efac, liq: 0xd1fae5, eq: 'Fe(OH)₂↓ — нерастворимое основание', note: 'нерастворимое основание, серо-зелёный осадок' },
+    { name: 'Fe(OH)₃', nOH: 3, M: 107, soluble: false, cat: 0xb45309, precip: 0x92400e, liq: 0xfed7aa, eq: 'Fe(OH)₃↓ — нерастворимое основание', note: 'нерастворимое основание, бурый осадок' },
+    { name: 'Zn(OH)₂', nOH: 2, M: 99, soluble: false, cat: 0xcbd5e1, precip: 0xf8fafc, liq: 0xeef2f6, eq: 'Zn(OH)₂↓ — нерастворимое (амфотерное)', note: 'нерастворимое амфотерное основание' },
+    { name: 'Al(OH)₃', nOH: 3, M: 78, soluble: false, cat: 0x94a3b8, precip: 0xe2e8f0, liq: 0xeef2f6, eq: 'Al(OH)₃↓ — нерастворимое (амфотерное)', note: 'нерастворимое амфотерное основание' }
+  ];
+  var MODES = BASES.map(function (b) { return b.name; });
+  function base() { return BASES[state.mode] || BASES[0]; }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -103,16 +118,12 @@
     return m * p;
   }
 
-  function ohPer() { return state.mode === 1 ? 2 : 1; }   // Ca(OH)₂ → 2 OH⁻
-  function soluble() { return state.mode !== 2; }         // Cu(OH)₂ нерастворимо
-  function molarMass() { return state.mode === 0 ? 40 : state.mode === 1 ? 74 : 98; }
+  function ohPer() { return base().nOH; }
+  function soluble() { return !!base().soluble; }
+  function molarMass() { return base().M; }
   function cOH() { return soluble() ? ohPer() * state.a / state.b : 0; }
   function cAt(V) { return soluble() ? ohPer() * state.a / V : 0; }
-  function equation() {
-    if (state.mode === 0) return 'NaOH ⇄ Na⁺ + OH⁻';
-    if (state.mode === 1) return 'Ca(OH)₂ ⇄ Ca²⁺ + 2OH⁻';
-    return 'Cu(OH)₂↓ — нерастворимое основание';
-  }
+  function equation() { return base().eq; }
 
   function drawGraph(ctx, w, h, c) {
     var yMax = niceMax(cAt(1));
@@ -210,15 +221,18 @@
 
   function updateScene() {
     if (!lab || !parts.ready) return;
+    var b = base();
     if (parts.liquid) {
-      parts.liquid.material.color.setHex(soluble() ? 0xdbeafe : 0xbae6fd); // голубая взвесь Cu(OH)₂
+      parts.liquid.material.color.setHex(b.liq);
+    }
+    for (var k = 0; k < parts.ions.length; k++) {
+      parts.ions[k].mesh.material.color.setHex(k % 2 ? 0x22c55e : b.cat);
+    }
+    for (k = 0; k < parts.precip.length; k++) {
+      parts.precip[k].mesh.material.color.setHex(b.precip);
     }
     animate();
-    var txt;
-    if (state.mode === 0) txt = 'NaOH — растворимое основание (щёлочь)';
-    else if (state.mode === 1) txt = 'Ca(OH)₂ — щёлочь (малорастворима)';
-    else txt = 'Cu(OH)₂ — нерастворимое основание, голубой осадок';
-    setLabel(lab, parts.label, txt, 0, 2.45, 0, 0.24);
+    setLabel(lab, parts.label, b.name + ' — ' + b.note, 0, 2.45, 0, 0.24);
   }
 
   function init() {

@@ -9,15 +9,15 @@
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s.replace('.', ',');
   };
-  var state = { mode: 0, a: 5, b: 3, running: true, animT: 0 };
+  var state = { mode: 0, a: 1, b: 3, running: true, animT: 0 };
   var lab = null, parts = { label: {}, label2: {}, label3: {}, ready: false, metal: null, halogen: null, eMetal: null, eHal: null };
   var graph = null;
 
   var MODES = ["щелочные металлы", "галогены", "сравнение"];
-  // щелочные металлы: отдают 1 e⁻, активность растёт вниз (1..4)
-  var ALK = ["Li", "Na", "K", "Rb"];
-  // галогены: принимают 1 e⁻, активность падает вниз (4..1)
-  var HAL = ["F", "Cl", "Br", "I"];
+  // щелочные металлы: отдают 1 e⁻, активность растёт вниз (1..5)
+  var ALK = ["Li", "Na", "K", "Rb", "Cs"];
+  // галогены: принимают 1 e⁻, активность падает вниз (5..1)
+  var HAL = ["F", "Cl", "Br", "I", "At"];
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -94,29 +94,32 @@
     holder.obj = lab.addLabel(text, { x: x, y: y, z: z, height: h || 0.28 });
   }
 
-  // индекс элемента в списке из 4 позиций
-  function index4() {
-    var i = (state.a - 1) % 4;
-    if (i < 0) i += 4;
+  // индекс выбранного элемента в списке (0..N-1)
+  function elIdx() {
+    var n = ALK.length;
+    var i = (state.a - 1) % n;
+    if (i < 0) i += n;
     return i;
   }
 
   function drawGraph(ctx, w, h, c) {
-    var idx = index4();
+    var idx = elIdx();
+    var nA = ALK.length;
     var labels, values;
     if (state.mode === 1) {
-      // галогены: активность падает (4..1)
-      labels = HAL; values = [4, 3, 2, 1];
+      // галогены: активность падает вниз (N..1)
+      labels = HAL; values = HAL.map(function (_, k) { return nA - k; });
     } else if (state.mode === 2) {
-      // сравнение: щелочные металлы + галогены
-      labels = ALK.concat(HAL); values = [1, 2, 3, 4, 4, 3, 2, 1];
+      // сравнение: щелочные металлы (1..N) + галогены (N..1)
+      labels = ALK.concat(HAL);
+      values = ALK.map(function (_, k) { return k + 1; }).concat(HAL.map(function (_, k) { return nA - k; }));
     } else {
-      // щелочные металлы: активность растёт (1..4)
-      labels = ALK; values = [1, 2, 3, 4];
+      // щелочные металлы: активность растёт вниз (1..N)
+      labels = ALK; values = ALK.map(function (_, k) { return k + 1; });
     }
     var n = values.length;
     var g = frame(ctx, w, h, {
-      c: c, xMin: -0.5, xMax: n - 0.5, xStep: 1, yMin: 0, yMax: 5, yStep: 1,
+      c: c, xMin: -0.5, xMax: n - 0.5, xStep: 1, yMin: 0, yMax: nA + 1, yStep: 1,
       xLabel: 'элемент', yLabel: 'активность',
       xFmt: function (v) { var i = Math.round(v); return (i >= 0 && i < n) ? labels[i] : ''; }
     });
@@ -125,8 +128,8 @@
     for (var i = 0; i < n; i++) {
       var val = values[i];
       var cx = g.xOf(i), top = g.yOf(val), bot = g.yOf(0);
-      var sel = (state.mode === 2) ? (i === idx || i === idx + 4) : (i === idx);
-      var base = (state.mode === 2) ? (i < 4 ? c.accent : '#22c55e') : (state.mode === 1 ? '#22c55e' : c.accent);
+      var sel = (state.mode === 2) ? (i === idx || i === idx + nA) : (i === idx);
+      var base = (state.mode === 2) ? (i < nA ? c.accent : '#22c55e') : (state.mode === 1 ? '#22c55e' : c.accent);
       ctx.globalAlpha = sel ? 1 : 0.45;
       ctx.fillStyle = base;
       ctx.fillRect(cx - bw / 2, top, bw, bot - top);
@@ -141,9 +144,10 @@
   }
 
   function update() {
-    var idx = index4();
+    var idx = elIdx();
+    var nA = ALK.length;
     var elK = ALK[idx], elH = HAL[idx];
-    var actK = idx + 1, actH = 4 - idx;
+    var actK = idx + 1, actH = nA - idx;
     if ($('rAOut')) $('rAOut').textContent = fmt(state.a, 0);
     if ($('rBOut')) $('rBOut').textContent = fmt(state.b, 0);
     if ($('lvMode')) $('lvMode').textContent = MODES[state.mode] || '—';
@@ -227,7 +231,7 @@
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var idx = index4();
+    var idx = elIdx();
     var elK = ALK[idx], elH = HAL[idx];
     var sc = 0.7 + state.b * 0.06; // масштаб от ползунка B
     var showMetal = state.mode !== 1;

@@ -13,17 +13,45 @@
   function sup(k) { var s = '', t = String(k); for (var i = 0; i < t.length; i++) s += SUP[+t[i]]; return s; }
 
   var state = { mode: 0, a: 0, b: 4, running: true, animT: 0 };
-  var lab = null, parts = { label: {}, ready: false, protons: [], neutrons: [], electron: null };
+  var lab = null, parts = { label: {}, ready: false, protons: [], neutrons: [], electrons: [] };
   var graph = null;
 
-  // Изотопы водорода: 1 протон и 1 электрон у всех, разное число нейтронов
+  // Изотопы: Z — число протонов (заряд ядра), N — число нейтронов, A = Z + N.
   var ISO = [
-    { name: 'протий', N: 0 },
-    { name: 'дейтерий', N: 1 },
-    { name: 'тритий', N: 2 }
+    { el: 'H', name: 'протий', Z: 1, N: 0 },
+    { el: 'H', name: 'дейтерий', Z: 1, N: 1 },
+    { el: 'H', name: 'тритий', Z: 1, N: 2 },
+    { el: 'He', name: 'гелий-3', Z: 2, N: 1 },
+    { el: 'He', name: 'гелий-4', Z: 2, N: 2 },
+    { el: 'C', name: 'углерод-12', Z: 6, N: 6 },
+    { el: 'C', name: 'углерод-13', Z: 6, N: 7 },
+    { el: 'C', name: 'углерод-14', Z: 6, N: 8 },
+    { el: 'O', name: 'кислород-16', Z: 8, N: 8 },
+    { el: 'O', name: 'кислород-18', Z: 8, N: 10 }
   ];
-  var MODES = ["протий", "дейтерий", "тритий"];
+  var MODES = ISO.map(function (i) { return i.name; });
   var EL_Y = 1.0;
+  var MAX_P = 8, MAX_N = 10, MAX_E = 8;
+
+  function elCol(el) {
+    if (el === 'H') return '#cbd5e1';
+    if (el === 'He') return '#c084fc';
+    if (el === 'C') return '#64748b';
+    if (el === 'O') return '#ef4444';
+    return '#94a3b8';
+  }
+
+  // Равномерное распределение m нуклонов внутри сферы (спираль Фибоначчи)
+  function clusterPos(m, R) {
+    var p = [], i, t, phi, theta, gr = Math.PI * (1 + Math.sqrt(5));
+    for (i = 0; i < m; i++) {
+      t = (i + 0.5) / m;
+      phi = Math.acos(1 - 2 * t);
+      theta = gr * i;
+      p.push([R * Math.sin(phi) * Math.cos(theta), EL_Y + R * Math.cos(phi), R * Math.sin(phi) * Math.sin(theta)]);
+    }
+    return p;
+  }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -100,42 +128,48 @@
     holder.obj = lab.addLabel(text, { x: x, y: y, z: z, height: h || 0.28 });
   }
 
-  // Тематический график: массовое число A = Z + N для трёх изотопов водорода
+  // Тематический график: массовое число A = Z + N для изотопов
   function drawGraph(ctx, w, h, c) {
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 4, xStep: 1, yMin: 0, yMax: 4, yStep: 1, xLabel: 'изотоп водорода', yLabel: 'A — массовое число' });
+    var n = ISO.length, i, maxA = 0;
+    for (i = 0; i < n; i++) maxA = Math.max(maxA, ISO[i].Z + ISO[i].N);
+    var yMax = maxA <= 4 ? 4 : maxA <= 8 ? 8 : maxA <= 12 ? 12 : 20;
+    var g = frame(ctx, w, h, {
+      c: c, xMin: 0, xMax: n, xStep: 1, yMin: 0, yMax: yMax, yStep: yMax / 4,
+      xLabel: 'изотоп (Z — заряд ядра)', yLabel: 'A — массовое число',
+      xFmt: function (v) { var k = Math.round(v); return (k >= 0 && k < n) ? (ISO[k].el + ' Z=' + ISO[k].Z) : ''; }
+    });
     if (g.plotW <= 10) return;
-    var i, A, x1, x2, yTop, yBase;
-    for (i = 0; i < 3; i++) {
-      A = 1 + ISO[i].N;
-      x1 = g.xOf(i + 1 - 0.3); x2 = g.xOf(i + 1 + 0.3);
+    var A, x1, x2, yTop, yBase;
+    ctx.font = '11px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    for (i = 0; i < n; i++) {
+      A = ISO[i].Z + ISO[i].N;
+      x1 = g.xOf(i + 0.12); x2 = g.xOf(i + 0.88);
       yTop = g.yOf(A); yBase = g.yOf(0);
-      ctx.fillStyle = (i === state.mode) ? c.accent : c.line;
+      ctx.fillStyle = (i === state.mode) ? c.accent : elCol(ISO[i].el);
       ctx.fillRect(x1, yTop, x2 - x1, yBase - yTop);
       ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-      ctx.fillText('A=' + A, g.xOf(i + 1), yTop - 4);
-      ctx.fillStyle = c.text; ctx.textBaseline = 'top';
-      ctx.fillText(ISO[i].name, g.xOf(i + 1), yBase + 6);
+      ctx.fillText('A=' + A, (x1 + x2) / 2, yTop - 3);
     }
   }
 
   function update() {
     var iso = ISO[state.mode] || ISO[0];
-    var A = 1 + iso.N;
-    if ($('rAOut')) $('rAOut').textContent = fmt(iso.N, 0);
+    var A = iso.Z + iso.N;
+    if ($('rAOut')) $('rAOut').textContent = fmt(state.mode + 1, 0) + ' / ' + ISO.length;
     if ($('rBOut')) $('rBOut').textContent = '×' + fmt(state.b, 0);
     if ($('lvMode')) $('lvMode').textContent = MODES[state.mode] || '—';
-    if ($('lvA')) $('lvA').textContent = 'нейтронов: ' + fmt(iso.N, 0);
+    if ($('lvA')) $('lvA').textContent = 'протонов Z = ' + fmt(iso.Z, 0) + ', нейтронов N = ' + fmt(iso.N, 0);
     if ($('lvB')) $('lvB').textContent = 'масштаб ×' + fmt(state.b, 0);
-    if ($('lvResult')) $('lvResult').textContent = sup(A) + 'H (' + iso.name + '): A = ' + fmt(A, 0) + ' (1p + ' + iso.N + 'n)';
+    if ($('lvResult')) $('lvResult').textContent = sup(A) + iso.el + ' (' + iso.name + '): A = ' + fmt(A, 0) + ' = ' + iso.Z + 'p + ' + iso.N + 'n; e⁻: ' + iso.Z;
     if ($('lvEq')) {
       var arr = [], i;
-      for (i = 0; i < 3; i++) {
-        var s = sup(i + 1) + 'H: 1p + ' + i + 'n';
+      for (i = 0; i < ISO.length; i++) {
+        if (ISO[i].el !== iso.el) continue;
+        var s = sup(ISO[i].Z + ISO[i].N) + ISO[i].el + ': ' + ISO[i].Z + 'p + ' + ISO[i].N + 'n';
         if (i === state.mode) s = '«' + s + '»';
         arr.push(s);
       }
-      $('lvEq').textContent = arr.join('; ');
+      $('lvEq').textContent = 'Изотопы ' + iso.el + ': ' + arr.join('; ');
     }
     state.animT = 0;
     updateScene();
@@ -147,15 +181,12 @@
     if (!stage || !window.Physics3D) return;
     lab = window.Physics3D.create(stage, { radius: 8, theta: 0.6, phi: 1.05, target: [0, EL_Y, 0] });
     if (!lab) return;
-    // Ядро: 1 протон (красный)
-    parts.protons.push(lab.addSphere({ radius: 0.34, color: 0xef4444, emissive: 0x7f1d1d, x: 0, y: EL_Y, z: 0 }));
-    // До двух нейтронов (серые) — видимость зависит от изотопа
-    var nPos = [[0.31, EL_Y + 0.04, 0.12], [-0.25, EL_Y - 0.05, -0.16]];
-    for (var i = 0; i < 2; i++) {
-      parts.neutrons.push(lab.addSphere({ radius: 0.34, color: 0x64748b, x: nPos[i][0], y: nPos[i][1], z: nPos[i][2] }));
-    }
-    // Электрон на оболочке
-    parts.electron = lab.addSphere({ radius: 0.16, color: 0xf59e0b, emissive: 0x78350f, x: 1.5, y: EL_Y, z: 0 });
+    var i;
+    // Пул протонов (красные) и нейтронов (серые) — видимость по изотопу
+    for (i = 0; i < MAX_P; i++) parts.protons.push(lab.addSphere({ radius: 0.17, color: 0xef4444, emissive: 0x7f1d1d, x: 0, y: EL_Y, z: 0 }));
+    for (i = 0; i < MAX_N; i++) parts.neutrons.push(lab.addSphere({ radius: 0.17, color: 0x64748b, x: 0, y: EL_Y, z: 0 }));
+    // Пул электронов на оболочке (по числу Z)
+    for (i = 0; i < MAX_E; i++) parts.electrons.push(lab.addSphere({ radius: 0.12, color: 0xf59e0b, emissive: 0x78350f, x: 1.6, y: EL_Y, z: 0 }));
     parts.ready = true;
     lab.onFrame(function (dt) {
       if (!state.running) return;
@@ -169,21 +200,41 @@
 
   function animate() {
     if (!lab || !parts.ready) return;
-    if (parts.electron) {
-      var a = state.animT * 1.6;
-      parts.electron.position.x = Math.cos(a) * 1.5;
-      parts.electron.position.z = Math.sin(a) * 1.5;
-      parts.electron.position.y = EL_Y + 0.35 * Math.sin(a * 2);
+    var iso = ISO[state.mode] || ISO[0];
+    var Z = iso.Z, Re = 1.4 + 0.16 * Z;
+    for (var i = 0; i < parts.electrons.length; i++) {
+      var e = parts.electrons[i];
+      e.visible = i < Z;
+      if (!e.visible) continue;
+      var a = state.animT * 1.1 + i * (Math.PI * 2 / Math.max(1, Z));
+      e.position.x = Math.cos(a) * Re;
+      e.position.z = Math.sin(a) * Re;
+      e.position.y = EL_Y + 0.3 * Math.sin(a * 2 + i);
     }
   }
 
   function updateScene() {
     if (!lab || !parts.ready) return;
     var iso = ISO[state.mode] || ISO[0];
-    for (var i = 0; i < parts.neutrons.length; i++) parts.neutrons[i].visible = i < iso.N;
+    var m = iso.Z + iso.N;
+    var R = 0.20 + 0.13 * Math.cbrt(m);
+    var pos = clusterPos(m, R);
+    var leftP = iso.Z, leftN = iso.N, pi = 0, ni = 0, i, mesh, isP;
+    for (i = 0; i < m; i++) {
+      if (leftP > 0 && leftN > 0) isP = (i % 2 === 0);
+      else isP = (leftP > 0);
+      if (isP) { mesh = parts.protons[pi++]; leftP--; }
+      else { mesh = parts.neutrons[ni++]; leftN--; }
+      if (mesh) {
+        mesh.visible = true;
+        mesh.position.x = pos[i][0]; mesh.position.y = pos[i][1]; mesh.position.z = pos[i][2];
+      }
+    }
+    for (i = pi; i < parts.protons.length; i++) parts.protons[i].visible = false;
+    for (i = ni; i < parts.neutrons.length; i++) parts.neutrons[i].visible = false;
     lab.setOrbit(null, null, 12 - state.b);
     animate();
-    var text = sup(1 + iso.N) + 'H (' + iso.name + '): 1p + ' + iso.N + 'n';
+    var text = sup(iso.Z + iso.N) + iso.el + ' (' + iso.name + '): ' + iso.Z + 'p + ' + iso.N + 'n';
     setLabel(lab, parts.label, text, 0, EL_Y + 1.15, 0, 0.28);
   }
 
@@ -191,14 +242,14 @@
     graph = makeGraph('graph1', drawGraph);
     var sel = $('selMode'), ra = $('rA');
     if (sel) sel.addEventListener('change', function () {
-      state.mode = Number(sel.selectedIndex);
-      state.a = ISO[state.mode].N;
-      if (ra) ra.value = state.mode;
+      state.mode = Number(sel.selectedIndex) || 0;
+      state.a = state.mode + 1;
+      if (ra) ra.value = state.mode + 1;
       update();
     });
     if (ra) ra.addEventListener('input', function () {
-      state.a = Number(ra.value);
-      state.mode = Math.max(0, Math.min(2, state.a));
+      state.a = Number(ra.value) || 1;
+      state.mode = Math.max(0, Math.min(ISO.length - 1, state.a - 1));
       if (sel) sel.selectedIndex = state.mode;
       update();
     });

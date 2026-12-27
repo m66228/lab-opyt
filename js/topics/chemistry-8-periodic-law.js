@@ -9,11 +9,21 @@
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s.replace('.', ',');
   };
-  var state = { mode: 0, a: 5, b: 3, running: true, animT: 0 };
+  var state = { mode: 0, a: 3, b: 1, running: true, animT: 0 };
   var lab = null, parts = { label: {}, label2: {}, ready: false, items: [] };
   var graph = null;
 
   var MODES = ["период", "группа", "сравнение"];
+
+  // Порядковый номер Z по периодам 1..3 и группам 1..8
+  var TABLE = {
+    1: { 1: ['H', 1], 8: ['He', 2] },
+    2: { 1: ['Li', 3], 2: ['Be', 4], 3: ['B', 5], 4: ['C', 6], 5: ['N', 7], 6: ['O', 8], 7: ['F', 9], 8: ['Ne', 10] },
+    3: { 1: ['Na', 11], 2: ['Mg', 12], 3: ['Al', 13], 4: ['Si', 14], 5: ['P', 15], 6: ['S', 16], 7: ['Cl', 17], 8: ['Ar', 18] }
+  };
+  function curP() { return Math.max(1, Math.min(3, Math.round(state.a))); }
+  function curG() { return Math.max(1, Math.min(8, Math.round(state.b))); }
+  function entryAt(P, G) { return (TABLE[P] || {})[G]; }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -90,57 +100,76 @@
     holder.obj = lab.addLabel(text, { x: x, y: y, z: z, height: h || 0.28 });
   }
 
-  function drawGraph(ctx, w, h, c) {
-    // Порядковый номер Z по группам 1..8 для выбранного периода
-    var TABLE = {
-      1: { 1: ['H', 1], 8: ['He', 2] },
-      2: { 1: ['Li', 3], 2: ['Be', 4], 3: ['B', 5], 4: ['C', 6], 5: ['N', 7], 6: ['O', 8], 7: ['F', 9], 8: ['Ne', 10] },
-      3: { 1: ['Na', 11], 2: ['Mg', 12], 3: ['Al', 13], 4: ['Si', 14], 5: ['P', 15], 6: ['S', 16], 7: ['Cl', 17], 8: ['Ar', 18] }
-    };
-    var P = Math.max(1, Math.min(3, Math.round(state.a)));
-    var G = Math.max(1, Math.min(8, Math.round(state.b)));
-    var row = TABLE[P] || {};
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 8, xStep: 1, yMin: 0, yMax: 18, yStep: 3, xLabel: 'группа', yLabel: 'Z' });
-    if (g.plotW <= 10) return;
-    var bw = g.plotW / 8 * 0.6;
+  function bar(g, ctx, c, cx, value, label, color, hot) {
     var y0 = g.yOf(0);
+    var top = g.yOf(Math.min(18, value));
+    var w = g.plotW / (g.xMax - g.xMin) * 0.6;
+    ctx.globalAlpha = hot ? 1 : 0.85;
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - w / 2, top, w, y0 - top);
+    ctx.globalAlpha = 1;
+    if (hot) { ctx.strokeStyle = c.strong; ctx.lineWidth = 2; ctx.strokeRect(cx - w / 2, top, w, y0 - top); }
+    if (label) {
+      ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(label, cx, y0 + 6);
+    }
+  }
+
+  function drawGraph(ctx, w, h, c) {
     ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-    for (var grp = 1; grp <= 8; grp++) {
-      var entry = row[grp];
-      var z = entry ? entry[1] : 0;
-      var cx = g.xOf(grp);
-      var top = g.yOf(Math.min(18, z));
-      var hot = grp === G;
-      ctx.globalAlpha = hot ? 1 : 0.7;
-      ctx.fillStyle = entry ? (hot ? c.accent : '#60a5fa') : '#cbd5e1';
-      ctx.fillRect(cx - bw / 2, top, bw, y0 - top);
-      ctx.globalAlpha = 1;
-      if (hot) {
-        ctx.strokeStyle = c.strong; ctx.lineWidth = 2;
-        ctx.strokeRect(cx - bw / 2, top, bw, y0 - top);
+    var xFmt = function (v) { return v >= 1 ? String(v) : ''; };
+    var g, grp, P, G, entry, grp2, p2;
+    if (state.mode === 0) {
+      // ПЕРИОД: как меняется Z по группам внутри выбранного периода
+      P = curP(); G = curG();
+      g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 8, xStep: 1, yMin: 0, yMax: 18, yStep: 3, xFmt: xFmt, xLabel: 'группа', yLabel: 'Z' });
+      if (g.plotW <= 10) return;
+      for (grp = 1; grp <= 8; grp++) {
+        entry = entryAt(P, grp);
+        var z = entry ? entry[1] : 0;
+        bar(g, ctx, c, g.xOf(grp), z, entry ? entry[0] : '—', entry ? (grp === G ? c.accent : '#60a5fa') : '#cbd5e1', grp === G);
       }
-      if (entry) {
-        ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(entry[0], cx, y0 + 6);
-        ctx.fillStyle = c.text; ctx.textBaseline = 'bottom';
-        ctx.fillText(fmt(z, 0), cx, top - 3);
-      } else {
+    } else if (state.mode === 1) {
+      // ГРУППА: как меняется Z по периодам внутри выбранной группы
+      P = curP(); G = curG();
+      g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 3, xStep: 1, yMin: 0, yMax: 18, yStep: 3, xFmt: xFmt, xLabel: 'период', yLabel: 'Z' });
+      if (g.plotW <= 10) return;
+      for (var pp = 1; pp <= 3; pp++) {
+        entry = entryAt(pp, G);
+        var zp = entry ? entry[1] : 0;
+        bar(g, ctx, c, g.xOf(pp), zp, entry ? entry[0] : '—', entry ? (pp === P ? c.accent : '#60a5fa') : '#cbd5e1', pp === P);
+      }
+    } else {
+      // СРАВНЕНИЕ: Z по группам для всех трёх периодов (видна периодичность)
+      g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 8, xStep: 1, yMin: 0, yMax: 18, yStep: 3, xFmt: xFmt, xLabel: 'группа', yLabel: 'Z' });
+      if (g.plotW <= 10) return;
+      var slot = g.plotW / 8, barW = slot * 0.78 / 3;
+      var PC = [c.accent, '#22c55e', '#f59e0b'];
+      for (grp2 = 1; grp2 <= 8; grp2++) {
+        var cx0 = g.xOf(grp2) - slot * 0.39;
+        for (p2 = 1; p2 <= 3; p2++) {
+          entry = entryAt(p2, grp2);
+          if (!entry) continue;
+          var zc = Math.min(18, entry[1]);
+          var topc = g.yOf(zc), y0c = g.yOf(0);
+          var bcx = cx0 + barW * (p2 - 0.5);
+          ctx.globalAlpha = 0.9; ctx.fillStyle = PC[p2 - 1];
+          ctx.fillRect(bcx - barW / 2, topc, barW, y0c - topc);
+          ctx.globalAlpha = 1;
+        }
         ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText('—', cx, y0 + 6);
+        ctx.fillText('гр.' + grp2, g.xOf(grp2), g.yOf(0) + 6);
       }
+      ctx.fillStyle = c.text; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('I период', g.xOf(0.4), 4);
+      ctx.fillStyle = '#22c55e'; ctx.fillText('II период', g.xOf(0.4), 18);
+      ctx.fillStyle = '#f59e0b'; ctx.fillText('III период', g.xOf(0.4), 32);
     }
   }
 
   function update() {
-    var TABLE = {
-      1: { 1: ['H', 1], 8: ['He', 2] },
-      2: { 1: ['Li', 3], 2: ['Be', 4], 3: ['B', 5], 4: ['C', 6], 5: ['N', 7], 6: ['O', 8], 7: ['F', 9], 8: ['Ne', 10] },
-      3: { 1: ['Na', 11], 2: ['Mg', 12], 3: ['Al', 13], 4: ['Si', 14], 5: ['P', 15], 6: ['S', 16], 7: ['Cl', 17], 8: ['Ar', 18] }
-    };
-    var P = Math.max(1, Math.min(3, Math.round(state.a)));
-    var G = Math.max(1, Math.min(8, Math.round(state.b)));
-    var row = TABLE[P] || {};
-    var entry = row[G];
+    var P = curP(), G = curG();
+    var entry = entryAt(P, G);
     var sym = entry ? entry[0] : '—';
     var Z = entry ? entry[1] : 0;
     if ($('rAOut')) $('rAOut').textContent = fmt(state.a, 0);
@@ -148,8 +177,21 @@
     if ($('lvMode')) $('lvMode').textContent = MODES[state.mode] || '—';
     if ($('lvA')) $('lvA').textContent = 'период ' + P;
     if ($('lvB')) $('lvB').textContent = 'группа ' + G;
-    if ($('lvResult')) $('lvResult').textContent = 'Элемент: ' + sym + (entry ? ' (Z=' + Z + ')' : ' (нет элемента)');
-    if ($('lvEq')) $('lvEq').textContent = 'период ' + P + ', группа ' + G + ' → ' + sym;
+    if (state.mode === 0) {
+      // диапазон Z по группам выбранного периода
+      var lo = null, hi = null, names = [];
+      for (var i = 1; i <= 8; i++) { var e = entryAt(P, i); if (e) { if (lo == null) lo = e[1]; hi = e[1]; names.push(e[0]); } }
+      if ($('lvResult')) $('lvResult').textContent = 'период ' + P + ': Z = ' + fmt(lo, 0) + '…' + fmt(hi, 0) + ' (' + names.join('·') + ')';
+      if ($('lvEq')) $('lvEq').textContent = 'в периоде Z растёт на 1 при переходе к соседней группе → элемент ' + sym;
+    } else if (state.mode === 1) {
+      var lo2 = null, hi2 = null, names2 = [];
+      for (var p = 1; p <= 3; p++) { var e2 = entryAt(p, G); if (e2) { if (lo2 == null) lo2 = e2[1]; hi2 = e2[1]; names2.push(e2[0]); } }
+      if ($('lvResult')) $('lvResult').textContent = 'группа ' + G + ': Z = ' + fmt(lo2, 0) + '…' + fmt(hi2, 0) + ' (' + names2.join('·') + ')';
+      if ($('lvEq')) $('lvEq').textContent = 'в группе Z растёт скачками при переходе к следующему периоду → элемент ' + sym;
+    } else {
+      if ($('lvResult')) $('lvResult').textContent = 'элемент ' + sym + ' (Z=' + Z + ') в периоде ' + P + ', группе ' + G;
+      if ($('lvEq')) $('lvEq').textContent = 'свойства периодически повторяются: Z = период ' + P + ' · группа ' + G;
+    }
     state.animT = 0;
     updateScene();
     if (graph) graph.redraw();
@@ -200,14 +242,8 @@
 
   function updateScene() {
     if (!lab || !parts.ready) return;
-    var TABLE = {
-      1: { 1: ['H', 1], 8: ['He', 2] },
-      2: { 1: ['Li', 3], 2: ['Be', 4], 3: ['B', 5], 4: ['C', 6], 5: ['N', 7], 6: ['O', 8], 7: ['F', 9], 8: ['Ne', 10] },
-      3: { 1: ['Na', 11], 2: ['Mg', 12], 3: ['Al', 13], 4: ['Si', 14], 5: ['P', 15], 6: ['S', 16], 7: ['Cl', 17], 8: ['Ar', 18] }
-    };
-    var P = Math.max(1, Math.min(3, Math.round(state.a)));
-    var G = Math.max(1, Math.min(8, Math.round(state.b)));
-    var entry = (TABLE[P] || {})[G];
+    var P = curP(), G = curG();
+    var entry = entryAt(P, G);
     var sym = entry ? entry[0] : '—';
     var Z = entry ? entry[1] : 0;
     var s1 = Math.min(Z, 2);

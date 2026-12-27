@@ -9,11 +9,21 @@
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s.replace('.', ',');
   };
-  var state = { mode: 0, a: 5, b: 3, running: true, animT: 0 };
+  var state = { mode: 0, a: 1, b: 3, running: true, animT: 0 };
   var lab = null, parts = { label: {}, label2: {}, ready: false, items: [] };
   var graph = null;
 
   var MODES = ["H–He", "Li–Ne", "Na–Ar"];
+
+  // Число элементов в выбранной группе (H–He — 2, Li–Ne и Na–Ar — по 8)
+  function modeLen() { return state.mode === 0 ? 2 : 8; }
+  function applyMode() {
+    var len = modeLen();
+    var el = $('rA');
+    if (el) { el.min = '1'; el.max = String(len); el.step = '1'; }
+    state.a = Math.max(1, Math.min(len, Math.round(state.a)));
+    if (el) el.value = String(state.a);
+  }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -120,6 +130,7 @@
   }
 
   function update() {
+    applyMode();
     var SYM = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'];
     var m = state.mode;
     var start = m === 0 ? 1 : (m === 1 ? 3 : 11);

@@ -16,14 +16,21 @@
   var lab = null, parts = { label: {}, label2: {}, ready: false, groups: [], gas: -1 };
   var graph = null;
 
-  var MODES = ["H₂", "O₂", "CO₂", "N₂"];
+  var MODES = ["H₂", "O₂", "CO₂", "N₂", "Cl₂", "SO₂", "NH₃", "CH₄", "HCl", "He", "Ar"];
 
   // Молярные массы (г/моль) и модели молекул газов
   var GASES = [
     { name: 'H₂', M: 2, model: { atoms: [{ el: 'H', x: -0.24, y: 0, z: 0 }, { el: 'H', x: 0.24, y: 0, z: 0 }], bonds: [[0, 1]] } },
     { name: 'O₂', M: 32, model: { atoms: [{ el: 'O', x: -0.32, y: 0, z: 0 }, { el: 'O', x: 0.32, y: 0, z: 0 }], bonds: [[0, 1]] } },
     { name: 'CO₂', M: 44, model: { atoms: [{ el: 'O', x: -0.8, y: 0, z: 0 }, { el: 'C', x: 0, y: 0, z: 0 }, { el: 'O', x: 0.8, y: 0, z: 0 }], bonds: [[0, 1], [1, 2]] } },
-    { name: 'N₂', M: 28, model: { atoms: [{ el: 'N', x: -0.32, y: 0, z: 0 }, { el: 'N', x: 0.32, y: 0, z: 0 }], bonds: [[0, 1]] } }
+    { name: 'N₂', M: 28, model: { atoms: [{ el: 'N', x: -0.32, y: 0, z: 0 }, { el: 'N', x: 0.32, y: 0, z: 0 }], bonds: [[0, 1]] } },
+    { name: 'Cl₂', M: 71, model: { atoms: [{ el: 'Cl', x: -0.38, y: 0, z: 0 }, { el: 'Cl', x: 0.38, y: 0, z: 0 }], bonds: [[0, 1]] } },
+    { name: 'SO₂', M: 64, model: { atoms: [{ el: 'O', x: -0.8, y: 0, z: 0 }, { el: 'S', x: 0, y: 0, z: 0 }, { el: 'O', x: 0.8, y: 0, z: 0 }], bonds: [[0, 1], [1, 2]] } },
+    { name: 'NH₃', M: 17, model: { atoms: [{ el: 'N', x: 0, y: 0.2, z: 0 }, { el: 'H', x: -0.55, y: -0.25, z: 0.22 }, { el: 'H', x: 0.55, y: -0.25, z: 0.22 }, { el: 'H', x: 0, y: -0.25, z: -0.5 }], bonds: [[0, 1], [0, 2], [0, 3]] } },
+    { name: 'CH₄', M: 16, model: { atoms: [{ el: 'C', x: 0, y: 0, z: 0 }, { el: 'H', x: 0.6, y: 0.5, z: 0.4 }, { el: 'H', x: -0.6, y: 0.5, z: -0.4 }, { el: 'H', x: 0.6, y: -0.5, z: -0.4 }, { el: 'H', x: -0.6, y: -0.5, z: 0.4 }], bonds: [[0, 1], [0, 2], [0, 3], [0, 4]] } },
+    { name: 'HCl', M: 36.5, model: { atoms: [{ el: 'H', x: -0.36, y: 0, z: 0 }, { el: 'Cl', x: 0.36, y: 0, z: 0 }], bonds: [[0, 1]] } },
+    { name: 'He', M: 4, model: { atoms: [{ el: 'He', x: 0, y: 0, z: 0 }], bonds: [] } },
+    { name: 'Ar', M: 40, model: { atoms: [{ el: 'Ar', x: 0, y: 0, z: 0 }], bonds: [] } }
   ];
 
   function elColor(el) {
@@ -31,11 +38,19 @@
     if (el === 'H') return 0xf1f5f9;
     if (el === 'C') return 0x334155;
     if (el === 'N') return 0x3b82f6;
+    if (el === 'Cl') return 0x22c55e;
+    if (el === 'S') return 0xfacc15;
+    if (el === 'He') return 0xc084fc;
+    if (el === 'Ar') return 0x22d3ee;
     return 0x94a3b8;
   }
   function elRadius(el) {
     if (el === 'H') return 0.2;
     if (el === 'C') return 0.3;
+    if (el === 'Cl') return 0.34;
+    if (el === 'S') return 0.34;
+    if (el === 'He') return 0.24;
+    if (el === 'Ar') return 0.36;
     return 0.28;
   }
 
@@ -181,17 +196,26 @@
     }
   }
 
+  function niceMax(v) {
+    if (!isFinite(v) || v <= 0) return 10;
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    var n = v / p;
+    var m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+    return m * p;
+  }
+
   function drawGraph(ctx, w, h, c) {
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 10, xStep: 2, yMin: 0, yMax: 10 * VM, yStep: 40, xLabel: 'n, моль', yLabel: 'V, л' });
+    // m = n·M — прямая пропорциональность, наклон зависит от газа (молярной массы)
+    var yMax = niceMax(10 * M());
+    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 10, xStep: 2, yMin: 0, yMax: yMax, yStep: yMax / 5, xLabel: 'n, моль', yLabel: 'm, г' });
     if (g.plotW <= 10) return;
-    // V = n·Vm — прямая пропорциональность; Vm = 22,4 л/моль
     ctx.strokeStyle = c.accent; ctx.lineWidth = 2.5; ctx.beginPath();
     ctx.moveTo(g.xOf(0), g.yOf(0));
-    ctx.lineTo(g.xOf(10), g.yOf(10 * VM));
+    ctx.lineTo(g.xOf(10), g.yOf(10 * M()));
     ctx.stroke();
     var nn = Math.min(10, state.n);
-    var vv = Math.min(10 * VM, V());
-    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(g.xOf(nn), g.yOf(vv), 5, 0, Math.PI * 2); ctx.fill();
+    var mm = Math.min(yMax, mass());
+    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(g.xOf(nn), g.yOf(mm), 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
   }
 

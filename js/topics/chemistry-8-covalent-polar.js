@@ -15,27 +15,60 @@
   var lab = null, parts = { label: {}, ready: false, objs: [], electrons: [], builtKey: '' };
   var graph = null;
 
-  var MODES = ["H₂O", "HCl", "SO₂"];
+  var MODES = ["H₂O", "HCl", "SO₂", "NH₃", "H₂S", "CO₂", "CH₄", "HF"];
 
   // Молекулы: электроотрицательности (по Полингу), геометрия, связи.
+  // d — реальная разность ЭО (ΔЭО) для самой полярной связи молекулы.
   var MOL = [
-    { name: 'H₂O', kind: 'угловая', eq: 'H₂O: O(δ−)—H(δ+)',
+    { name: 'H₂O', kind: 'угловая', d: 1.4, eq: 'H₂O: O(δ−)—H(δ+)',
       atoms: [
         { el: 'O', eo: 3.5, r: 0.50, color: 0xef4444, pos: [0, 1.20, 0] },
         { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [-0.78, 0.62, 0] },
         { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [0.78, 0.62, 0] }
       ], bonds: [[0, 1], [0, 2]] },
-    { name: 'HCl', kind: 'линейная', eq: 'HCl: Cl(δ−)—H(δ+)',
+    { name: 'HCl', kind: 'линейная', d: 1.0, eq: 'HCl: Cl(δ−)—H(δ+)',
       atoms: [
         { el: 'Cl', eo: 3.1, r: 0.50, color: 0x22c55e, pos: [0.62, 1.00, 0] },
         { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [-0.62, 1.00, 0] }
       ], bonds: [[0, 1]] },
-    { name: 'SO₂', kind: 'угловая', eq: 'SO₂: O(δ−)—S(δ+)',
+    { name: 'SO₂', kind: 'угловая', d: 1.0, eq: 'SO₂: O(δ−)—S(δ+)',
       atoms: [
         { el: 'S', eo: 2.5, r: 0.46, color: 0xf59e0b, pos: [0, 0.55, 0] },
         { el: 'O', eo: 3.5, r: 0.44, color: 0xef4444, pos: [-0.82, 1.20, 0] },
         { el: 'O', eo: 3.5, r: 0.44, color: 0xef4444, pos: [0.82, 1.20, 0] }
-      ], bonds: [[0, 1], [0, 2]] }
+      ], bonds: [[0, 1], [0, 2]] },
+    { name: 'NH₃', kind: 'пирамидальная', d: 0.9, eq: 'NH₃: N(δ−)—H(δ+)',
+      atoms: [
+        { el: 'N', eo: 3.0, r: 0.48, color: 0x3b82f6, pos: [0, 1.10, 0] },
+        { el: 'H', eo: 2.1, r: 0.28, color: 0xe5e7eb, pos: [-0.72, 0.48, 0.30] },
+        { el: 'H', eo: 2.1, r: 0.28, color: 0xe5e7eb, pos: [0.72, 0.48, 0.30] },
+        { el: 'H', eo: 2.1, r: 0.28, color: 0xe5e7eb, pos: [0, 0.48, -0.82] }
+      ], bonds: [[0, 1], [0, 2], [0, 3]] },
+    { name: 'H₂S', kind: 'угловая', d: 0.4, eq: 'H₂S: S(δ−)—H(δ+)',
+      atoms: [
+        { el: 'S', eo: 2.5, r: 0.50, color: 0xfacc15, pos: [0, 1.05, 0] },
+        { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [-0.80, 0.55, 0] },
+        { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [0.80, 0.55, 0] }
+      ], bonds: [[0, 1], [0, 2]] },
+    { name: 'CO₂', kind: 'линейная', d: 1.0, eq: 'CO₂: O(δ−)—C(δ+)',
+      atoms: [
+        { el: 'C', eo: 2.5, r: 0.38, color: 0x334155, pos: [0, 0.95, 0] },
+        { el: 'O', eo: 3.5, r: 0.46, color: 0xef4444, pos: [-0.88, 0.95, 0] },
+        { el: 'O', eo: 3.5, r: 0.46, color: 0xef4444, pos: [0.88, 0.95, 0] }
+      ], bonds: [[0, 1], [0, 2]] },
+    { name: 'CH₄', kind: 'тетраэдрическая', d: 0.4, eq: 'CH₄: C(δ−)—H(δ+)',
+      atoms: [
+        { el: 'C', eo: 2.5, r: 0.40, color: 0x334155, pos: [0, 0.95, 0] },
+        { el: 'H', eo: 2.1, r: 0.26, color: 0xe5e7eb, pos: [0.60, 1.50, 0.40] },
+        { el: 'H', eo: 2.1, r: 0.26, color: 0xe5e7eb, pos: [-0.60, 1.50, -0.40] },
+        { el: 'H', eo: 2.1, r: 0.26, color: 0xe5e7eb, pos: [0.60, 0.40, -0.40] },
+        { el: 'H', eo: 2.1, r: 0.26, color: 0xe5e7eb, pos: [-0.60, 0.40, 0.40] }
+      ], bonds: [[0, 1], [0, 2], [0, 3], [0, 4]] },
+    { name: 'HF', kind: 'линейная', d: 1.9, eq: 'HF: F(δ−)—H(δ+)',
+      atoms: [
+        { el: 'F', eo: 4.0, r: 0.44, color: 0xa3e635, pos: [0.58, 1.00, 0] },
+        { el: 'H', eo: 2.1, r: 0.30, color: 0xe5e7eb, pos: [-0.58, 1.00, 0] }
+      ], bonds: [[0, 1]] }
   ];
 
   function typeName(d) {
@@ -240,7 +273,13 @@
   function init() {
     graph = makeGraph('graph1', drawGraph);
     var sel = $('selMode');
-    if (sel) sel.addEventListener('change', function () { state.mode = Number(sel.selectedIndex); update(); });
+    if (sel) sel.addEventListener('change', function () {
+      state.mode = Number(sel.selectedIndex);
+      var m = MOL[state.mode] || MOL[0];
+      state.a = Math.round((m.d || 1.4) * 10);   // реальная ΔЭО молекулы
+      var re = $('rA'); if (re) re.value = state.a;
+      update();
+    });
     var ra = $('rA');
     if (ra) ra.addEventListener('input', function () { state.a = Number(ra.value); update(); });
     var rb = $('rB');

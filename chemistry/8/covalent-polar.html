@@ -45,17 +45,17 @@
           <h2 class="panel-title">Параметры</h2>
 <div class="control-row">
   <label for="selMode">Режим</label>
-  <select id="selMode"><option value="0" selected>H₂O</option><option value="1">HCl</option><option value="2">SO₂</option></select>
+  <select id="selMode"><option value="0" selected>H₂O</option><option value="1">HCl</option><option value="2">SO₂</option><option value="3">NH₃</option><option value="4">H₂S</option><option value="5">CO₂</option><option value="6">CH₄</option><option value="7">HF</option></select>
 </div>
 <div class="control-row">
-  <label for="rA">Молекула</label>
-  <output id="rAOut" for="rA">5</output>
-  <input id="rA" type="range" min="1" max="10" step="1" value="5">
+  <label for="rA">ΔЭО (разность ЭО)</label>
+  <output id="rAOut" for="rA">1,4</output>
+  <input id="rA" type="range" min="0" max="30" step="1" value="14">
 </div>
 <div class="control-row">
-  <label for="rB">Масштаб</label>
-  <output id="rBOut" for="rB">3</output>
-  <input id="rB" type="range" min="1" max="10" step="1" value="3">
+  <label for="rB">Смещение пары, %</label>
+  <output id="rBOut" for="rB">40</output>
+  <input id="rB" type="range" min="0" max="100" step="5" value="40">
 </div>
           <div class="anim-bar">
             <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>

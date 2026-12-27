@@ -18,9 +18,14 @@
 
   var MODES = ["решётка", "электроны", "сравнение"];
 
-  function nIon() { return Math.round(state.a); }          // заряд катиона Meⁿ⁺
+  // Реальные катионы металлов с их зарядом
+  var METALS = [{ sym: 'Na', z: 1 }, { sym: 'Mg', z: 2 }, { sym: 'Al', z: 3 }];
+  function mIdx() { return Math.max(1, Math.min(3, Math.round(state.a))) - 1; }
+  function metal() { return METALS[mIdx()]; }
+  function nIon() { return metal().z; }                    // заряд катиона Meⁿ⁺
   function gridN() { return Math.max(3, Math.min(5, Math.round(state.b))); } // атомов в ряду
   function freeCount() { var N = gridN(); return N * N * N * nIon(); }
+  function ionsCount() { var N = gridN(); return N * N * N; }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -98,27 +103,66 @@
   }
 
   function drawGraph(ctx, w, h, c) {
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 120, xStep: 20, yMin: 0, yMax: 120, xLabel: 'свободные e⁻, усл.', yLabel: 'электропроводность, усл.' });
+    ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    var N = gridN(), zNow = nIon();
+    var g, i, val, cx, bw, top, y0, hot;
+    if (state.mode === 2) {
+      // СРАВНЕНИЕ: свободные электроны у Na/Mg/Al при текущем размере решётки
+      var yMaxM = Math.max(1, ionsCount() * 3);
+      g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 3, xStep: 1, yMin: 0, yMax: yMaxM, yStep: yMaxM / 5, xFmt: function (v) { return v >= 1 ? String(v) : ''; }, xLabel: 'металл', yLabel: 'свободных e⁻' });
+      if (g.plotW <= 10) return;
+      bw = g.plotW / 3 * 0.5; y0 = g.yOf(0);
+      for (i = 1; i <= 3; i++) {
+        val = Math.min(yMaxM, ionsCount() * i);
+        cx = g.xOf(i); top = g.yOf(val); hot = i === zNow;
+        ctx.globalAlpha = hot ? 1 : 0.8;
+        ctx.fillStyle = hot ? c.accent : '#60a5fa';
+        ctx.fillRect(cx - bw / 2, top, bw, y0 - top);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(METALS[i - 1].sym, cx, y0 + 6);
+        ctx.fillStyle = c.text; ctx.textBaseline = 'bottom';
+        ctx.fillText(fmt(val, 0), cx, top - 3);
+      }
+      return;
+    }
+    // РЕШЁТКА (N³ катионов) / ЭЛЕКТРОНЫ (N³·n свободных e⁻) — по масштабу N
+    var yMax = state.mode === 0 ? 125 : 125 * 3;
+    var yLab = state.mode === 0 ? 'катионов, N³' : 'свободных e⁻, N³·n';
+    g = frame(ctx, w, h, { c: c, xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: yMax, yStep: yMax / 5, xFmt: function (v) { return v >= 1 ? String(v) : ''; }, xLabel: 'масштаб N', yLabel: yLab });
     if (g.plotW <= 10) return;
-    // Прямая: проводимость пропорциональна числу свободных электронов
-    ctx.strokeStyle = c.accent; ctx.lineWidth = 2.5; ctx.beginPath();
-    ctx.moveTo(g.xOf(0), g.yOf(0));
-    ctx.lineTo(g.xOf(120), g.yOf(120));
-    ctx.stroke();
-    var fc = Math.min(120, freeCount());
-    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(g.xOf(fc), g.yOf(fc), 5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    bw = g.plotW / 5 * 0.5; y0 = g.yOf(0);
+    for (i = 3; i <= 5; i++) {
+      val = state.mode === 0 ? i * i * i : i * i * i * zNow;
+      cx = g.xOf(i); top = g.yOf(Math.min(yMax, val)); hot = i === N;
+      ctx.globalAlpha = hot ? 1 : 0.8;
+      ctx.fillStyle = hot ? c.accent : '#60a5fa';
+      ctx.fillRect(cx - bw / 2, top, bw, y0 - top);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(String(i), cx, y0 + 6);
+      ctx.fillStyle = c.text; ctx.textBaseline = 'bottom';
+      ctx.fillText(fmt(Math.min(yMax, val), 0), cx, top - 3);
+    }
   }
 
   function update() {
-    var n = nIon(), N = gridN(), free = freeCount();
-    if ($('rAOut')) $('rAOut').textContent = fmt(n, 0);
+    var n = nIon(), N = gridN(), free = freeCount(), me = metal(), ions = ionsCount();
+    if ($('rAOut')) $('rAOut').textContent = me.sym;
     if ($('rBOut')) $('rBOut').textContent = fmt(N, 0);
     if ($('lvMode')) $('lvMode').textContent = MODES[state.mode] || '—';
-    if ($('lvA')) $('lvA').textContent = 'заряд катиона Me' + ionStr(n);
-    if ($('lvB')) $('lvB').textContent = N + '×' + N + '×' + N + ' катионов';
-    if ($('lvResult')) $('lvResult').textContent = 'свободных e⁻: ' + free + ' (по ' + n + ' на атом)';
-    if ($('lvEq')) $('lvEq').textContent = 'Me⁰ − ' + n + '·e⁻ ↔ Me' + ionStr(n) + ' + свободные e⁻';
+    if ($('lvA')) $('lvA').textContent = 'катион ' + me.sym + ionStr(n) + ' (заряд ' + fmt(n, 0) + ')';
+    if ($('lvB')) $('lvB').textContent = ions + ' катионов (' + N + '×' + N + '×' + N + ')';
+    if (state.mode === 0) {
+      if ($('lvResult')) $('lvResult').textContent = 'решётка ' + N + '×' + N + '×' + N + ' = ' + ions + ' узлов-катионов ' + me.sym + ionStr(n);
+      if ($('lvEq')) $('lvEq').textContent = 'катионы удерживают свободные e⁻: ' + ions + ' узлов ' + me.sym + ionStr(n);
+    } else if (state.mode === 1) {
+      if ($('lvResult')) $('lvResult').textContent = 'свободных e⁻: ' + free + ' (' + fmt(n, 0) + ' на каждый из ' + ions + ' катионов)';
+      if ($('lvEq')) $('lvEq').textContent = me.sym + '⁰ − ' + fmt(n, 0) + '·e⁻ → ' + me.sym + ionStr(n) + ' + свободные e⁻ (всего ' + free + ')';
+    } else {
+      if ($('lvResult')) $('lvResult').textContent = 'свободных e⁻ при ' + ions + ' узлах: Na → ' + (ions * 1) + ', Mg → ' + (ions * 2) + ', Al → ' + (ions * 3);
+      if ($('lvEq')) $('lvEq').textContent = 'чем больше заряд катиона, тем больше общих e⁻: e⁻ = N³·заряд';
+    }
     state.animT = 0;
     updateScene();
     if (graph) graph.redraw();
@@ -144,7 +188,7 @@
           var ion = lab.addSphere({
             radius: 0.17, color: 0xf59e0b,
             x: (ix - half) * sp, y: 0.45 + iy * sp, z: (iz - half) * sp,
-            opacity: state.mode === 1 ? 0.4 : 1, transparent: true
+            opacity: state.mode === 1 ? 0.35 : 1, transparent: true
           });
           parts.objs.push(ion);
           parts.ions.push({ mesh: ion, y0: 0.45 + iy * sp, phase: ix * 7 + iy * 3 + iz });
@@ -152,6 +196,7 @@
       }
     }
     // Облако свободных электронов (часть для наглядности, полное число — в расчёте)
+    var showE = state.mode !== 0; // в режиме «решётка» облако скрыто
     var shown = Math.min(70, Math.max(8, freeCount()));
     var span = N * sp * 0.95;
     for (i = 0; i < shown; i++) {
@@ -159,6 +204,7 @@
       var ey = 0.45 + Math.random() * (N - 1) * sp;
       var ez = (Math.random() - 0.5) * span;
       var mesh = lab.addSphere({ radius: 0.065, color: 0x38bdf8, x: ex, y: ey, z: ez, opacity: 0.9, transparent: true });
+      mesh.visible = showE;
       parts.objs.push(mesh);
       parts.electrons.push({
         mesh: mesh, x0: ex, y0: ey, z0: ez,
@@ -206,7 +252,7 @@
     var key = state.mode + ':' + state.a + ':' + state.b;
     if (key !== parts.builtKey) { buildSys(); parts.builtKey = key; }
     animate();
-    setLabel(lab, parts.label, MODES[state.mode] + ': Me' + ionStr(nIon()) + ' + свободные e⁻ (' + freeCount() + ')', 0, 3.6, 0, 0.28);
+    setLabel(lab, parts.label, MODES[state.mode] + ': ' + metal().sym + ionStr(nIon()) + ' + свободные e⁻ (' + freeCount() + ')', 0, 3.6, 0, 0.28);
   }
 
   function init() {

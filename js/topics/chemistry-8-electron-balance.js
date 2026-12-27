@@ -144,12 +144,18 @@
     var coefRed = lcm / state.a, coefOx = lcm / state.b;
     if ($('lvA')) $('lvA').textContent = 'отдаёт: ' + fmt(state.a, 0) + ' e⁻';
     if ($('lvB')) $('lvB').textContent = 'принимает: ' + fmt(state.b, 0) + ' e⁻';
-    if ($('lvResult')) $('lvResult').textContent = 'НОК = ' + fmt(lcm, 0) + ' (общих e⁻)';
+    if ($('lvResult')) {
+      if (state.mode === 0) $('lvResult').textContent = 'НОК = ' + fmt(lcm, 0) + ' (общих e⁻)';
+      else if (state.mode === 1) $('lvResult').textContent = 'коэффициенты: Восст.×' + fmt(coefRed, 0) + ', Окисл.×' + fmt(coefOx, 0);
+      else $('lvResult').textContent = 'проверка: ' + fmt(coefRed, 0) + '·' + fmt(state.a, 0) + ' = ' + fmt(coefOx, 0) + '·' + fmt(state.b, 0) + ' = ' + fmt(lcm, 0) + ' e⁻ ✓';
+    }
     var eq;
     if (state.mode === 0) {
-      eq = 'отдано ' + fmt(state.a, 0) + ', принято ' + fmt(state.b, 0);
+      eq = 'отдано ' + fmt(state.a, 0) + ' e⁻, принято ' + fmt(state.b, 0) + ' e⁻';
+    } else if (state.mode === 1) {
+      eq = fmt(coefRed, 0) + ' Восст. − ' + fmt(state.a, 0) + 'e⁻ ; ' + fmt(coefOx, 0) + ' Окисл. + ' + fmt(state.b, 0) + 'e⁻';
     } else {
-      eq = fmt(coefRed, 0) + ' Восст. − ' + fmt(state.a, 0) + 'e⁻ ; ' + fmt(coefOx, 0) + ' Окисл. + ' + fmt(state.b, 0) + 'e⁻  (баланс ' + fmt(lcm, 0) + ' e⁻)';
+      eq = 'Баланс: ' + fmt(coefRed, 0) + '·' + fmt(state.a, 0) + ' = ' + fmt(coefOx, 0) + '·' + fmt(state.b, 0) + ' = ' + fmt(lcm, 0) + ' e⁻ (сходится)';
     }
     if ($('lvEq')) $('lvEq').textContent = eq;
     state.animT = 0;

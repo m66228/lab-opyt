@@ -15,16 +15,25 @@
 
   function drawGraph(ctx, w, h, c) {
     var lam = Math.max(0.1, state.a), tMax = lam * 3, yM = 0.65;
+    var lon = state.mode === 'продольная';
     var g = P.frame(ctx, w, h, {
       c: c, xMin: 0, xMax: tMax, yMin: -yM, yMax: yM,
       xStep: P.niceStep(tMax / 4), yStep: P.niceStep(2 * yM / 4),
-      xLabel: 'x, м', yLabel: 'y, м',
+      xLabel: 'x, м', yLabel: lon ? 'Δρ/ρ' : 'y, м',
       xFmt: function (v) { return fmt(v, 1); }, yFmt: function (v) { return fmt(v, 1); }
     });
     if (g.plotW <= 10) return;
-    P.curve(ctx, g, 0, tMax, function (x) { return 0.5 * Math.sin(2 * Math.PI * x / lam); }, c.accent, 2.5, 180);
+    var k = 2 * Math.PI / lam;
     P.seg(ctx, g, 0, 0, tMax, 0, c.line, 1);
-    P.formula(ctx, g, 'v = λ·ν = ' + fmt(state.a, 1) + '·' + fmt(state.b, 1) + ' = ' + fmt(speed(), 2) + ' м/с', c.strong);
+    if (lon) {
+      // Продольная: смещение u и сжатие (плотность) сдвинуты на 90°.
+      P.curve(ctx, g, 0, tMax, function (x) { return 0.5 * Math.sin(k * x); }, c.accent, 2.0, 180);
+      P.curve(ctx, g, 0, tMax, function (x) { return -0.5 * Math.cos(k * x); }, '#f59e0b', 2.5, 180);
+      P.formula(ctx, g, 'u = A·sin(kx),  Δρ/ρ = –A·cos(kx)  (сжатия вдоль v)', c.strong);
+    } else {
+      P.curve(ctx, g, 0, tMax, function (x) { return 0.5 * Math.sin(k * x); }, c.accent, 2.5, 180);
+      P.formula(ctx, g, 'y = A·sin(kx)  (смещение ⟂ v)', c.strong);
+    }
   }
 
   function update() {
@@ -33,7 +42,10 @@
     if ($('cOut')) $('cOut').textContent = fmt(state.c, 2) + ' м/с';
     if ($('result')) $('result').textContent =
       'v = λ·ν = ' + fmt(state.a, 2) + '·' + fmt(state.b, 2) + ' = ' + fmt(speed(), 2) +
-      ' м/с; T = 1/ν = ' + fmt(1 / Math.max(0.1, state.b), 3) + ' с';
+      ' м/с; T = 1/ν = ' + fmt(1 / Math.max(0.1, state.b), 3) + ' с; ' +
+      (state.mode === 'продольная'
+        ? 'продольная: частицы колеблются вдоль v'
+        : 'поперечная: частицы колеблются ⟂ v');
     updateScene();
     if (graph) graph.redraw();
   }

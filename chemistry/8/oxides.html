@@ -45,17 +45,17 @@
           <h2 class="panel-title">Параметры</h2>
 <div class="control-row">
   <label for="selMode">Режим</label>
-  <select id="selMode"><option value="0" selected>CO₂</option><option value="1">SO₂</option><option value="2">CuO</option><option value="3">CaO</option></select>
+  <select id="selMode"><option value="0" selected>CO₂</option><option value="1">SO₂</option><option value="2">CuO</option><option value="3">CaO</option><option value="4">Fe₂O₃</option><option value="5">Na₂O</option><option value="6">P₂O₅</option><option value="7">SO₃</option><option value="8">ZnO</option></select>
 </div>
 <div class="control-row">
-  <label for="rA">Тип оксида</label>
-  <output id="rAOut" for="rA">5</output>
-  <input id="rA" type="range" min="1" max="10" step="1" value="5">
+  <label for="rA">Количество, моль</label>
+  <output id="rAOut" for="rA">3</output>
+  <input id="rA" type="range" min="1" max="10" step="1" value="3">
 </div>
 <div class="control-row">
-  <label for="rB">Масштаб</label>
-  <output id="rBOut" for="rB">3</output>
-  <input id="rB" type="range" min="1" max="10" step="1" value="3">
+  <label for="rB">Молярная масса, г/моль</label>
+  <output id="rBOut" for="rB">44</output>
+  <input id="rB" type="range" min="1" max="200" step="1" value="44">
 </div>
           <div class="anim-bar">
             <button type="button" class="btn btn-secondary" id="animToggle" aria-pressed="true">Пауза</button>

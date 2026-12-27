@@ -13,17 +13,21 @@
   var lab = null, parts = { label: {}, label2: {}, ready: false, objs: [], electrons: [], builtKey: '' };
   var graph = null;
 
-  var MODES = ["O₂", "N₂", "H₂"];
+  var MODES = ["O₂", "N₂", "H₂", "Cl₂", "F₂", "Br₂", "I₂"];
 
   // Данные молекул: число общих пар (связей) и валентных электронов одного атома.
   var MOL = [
     { name: 'O₂', bonds: 2, valence: 6, color: 0xef4444, eq: 'O=O' },
     { name: 'N₂', bonds: 3, valence: 5, color: 0x3b82f6, eq: 'N≡N' },
-    { name: 'H₂', bonds: 1, valence: 1, color: 0xf1f5f9, eq: 'H–H' }
+    { name: 'H₂', bonds: 1, valence: 1, color: 0xf1f5f9, eq: 'H–H' },
+    { name: 'Cl₂', bonds: 1, valence: 7, color: 0x22c55e, eq: 'Cl–Cl' },
+    { name: 'F₂', bonds: 1, valence: 7, color: 0xa3e635, eq: 'F–F' },
+    { name: 'Br₂', bonds: 1, valence: 7, color: 0x92400e, eq: 'Br–Br' },
+    { name: 'I₂', bonds: 1, valence: 7, color: 0x7c3aed, eq: 'I–I' }
   ];
 
-  // Молекула выбирается ползунком «Молекула» (idx=(a−1) mod 3), а селектор сдвигает выбор.
-  function molIdx() { return ((state.a - 1) % 3 + state.mode) % 3; }
+  // Молекула выбирается ползунком «Молекула» (idx=(a−1) mod N), а селектор сдвигает выбор.
+  function molIdx() { return ((state.a - 1) % MOL.length + state.mode) % MOL.length; }
 
   function makeGraph(id, draw) {
     var canvas = $(id);
@@ -143,7 +147,7 @@
     if ($('lvA')) $('lvA').textContent = mol.name;
     if ($('lvB')) $('lvB').textContent = 'общих пар: ' + mol.bonds;
     if ($('lvResult')) $('lvResult').textContent = 'валентных e⁻: ' + (2 * mol.valence);
-    if ($('lvEq')) $('lvEq').textContent = mol.bonds === 3 ? 'N≡N' : (mol.bonds === 2 ? 'O=O' : 'H–H');
+    if ($('lvEq')) $('lvEq').textContent = mol.eq;
     state.animT = 0;
     updateScene();
     if (graph) graph.redraw();

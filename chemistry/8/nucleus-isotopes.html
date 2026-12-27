@@ -45,12 +45,12 @@
           <h2 class="panel-title">Параметры</h2>
 <div class="control-row">
   <label for="selMode">Режим</label>
-  <select id="selMode"><option value="0" selected>протий</option><option value="1">дейтерий</option><option value="2">тритий</option></select>
+  <select id="selMode"><option value="0" selected>протий</option><option value="1">дейтерий</option><option value="2">тритий</option><option value="3">гелий-3</option><option value="4">гелий-4</option><option value="5">углерод-12</option><option value="6">углерод-13</option><option value="7">углерод-14</option><option value="8">кислород-16</option><option value="9">кислород-18</option></select>
 </div>
 <div class="control-row">
-  <label for="rA">Нейтроны (N)</label>
-  <output id="rAOut" for="rA">0</output>
-  <input id="rA" type="range" min="0" max="2" step="1" value="0">
+  <label for="rA">Изотоп</label>
+  <output id="rAOut" for="rA">1 / 10</output>
+  <input id="rA" type="range" min="1" max="10" step="1" value="1">
 </div>
 <div class="control-row">
   <label for="rB">Масштаб</label>
