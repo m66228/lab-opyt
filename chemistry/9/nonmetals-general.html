@@ -39,7 +39,7 @@
         <section class="panel">
           <h2 class="panel-title">3D-лаборатория</h2>
           <div class="lab-stage" id="scene3d" aria-label="3D-модель"></div>
-          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+          <p class="panel-note">Камера: зажмите левую кнопку мыши и потяните. Колесо приближает и отдаляет вид.</p>
         </section>
         <section class="panel">
           <h2 class="panel-title">Параметры</h2>
@@ -48,12 +48,12 @@
   <select id="selMode"><option value="0" selected>H</option><option value="1">C</option><option value="2">N</option><option value="3">O</option><option value="4">S</option><option value="5">Cl</option></select>
 </div>
 <div class="control-row">
-  <label for="rA">Электроотрицательность</label>
+  <label for="rA" id="labA">Электроотрицательность</label>
   <output id="rAOut" for="rA">7</output>
   <input id="rA" type="range" min="1" max="10" step="1" value="7">
 </div>
 <div class="control-row">
-  <label for="rB">Радиус атома</label>
+  <label for="rB" id="labB">Радиус атома</label>
   <output id="rBOut" for="rB">3</output>
   <input id="rB" type="range" min="1" max="10" step="1" value="3">
 </div>
@@ -105,6 +105,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="../../script.js"></script>
   <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/chemistry-9-core.js"></script>
   <script src="../../js/topics/chemistry-9-nonmetals-general.js"></script>
 </body>
 </html>

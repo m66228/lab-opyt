@@ -39,7 +39,7 @@
         <section class="panel">
           <h2 class="panel-title">3D-лаборатория</h2>
           <div class="lab-stage" id="scene3d" aria-label="3D-модель"></div>
-          <p class="panel-note">Потяните сцену мышью, чтобы повернуть камеру. Колесо мыши приближает и отдаляет вид.</p>
+          <p class="panel-note">Камера: зажмите левую кнопку мыши и потяните. Колесо приближает и отдаляет вид.</p>
         </section>
         <section class="panel">
           <h2 class="panel-title">Параметры</h2>
@@ -48,12 +48,12 @@
   <select id="selMode"><option value="0" selected>Al2O3</option><option value="1">Al(OH)3</option></select>
 </div>
 <div class="control-row">
-  <label for="rA">Концентрация</label>
+  <label for="rA" id="labA">Концентрация</label>
   <output id="rAOut" for="rA">30</output>
   <input id="rA" type="range" min="1" max="100" step="1" value="30">
 </div>
 <div class="control-row">
-  <label for="rB">Температура, °C</label>
+  <label for="rB" id="labB">Температура, °C</label>
   <output id="rBOut" for="rB">25</output>
   <input id="rB" type="range" min="0" max="100" step="1" value="25">
 </div>
@@ -104,6 +104,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="../../script.js"></script>
   <script src="../../js/three-scene.js"></script>
+  <script src="../../js/topics/chemistry-9-core.js"></script>
   <script src="../../js/topics/chemistry-9-aluminum-compounds.js"></script>
 </body>
 </html>

@@ -1,233 +1,97 @@
-/* Химия 9 — Магний и щёлочноземельные металлы */
+/* Химия 9 — Магний и щёлочноземельные металлы. Реальная интерактивная тема (не шаблон). */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (v, d) {
-    if (!isFinite(v)) return '—';
-    d = d == null ? 2 : d;
-    var s = Number(v).toFixed(d);
-    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
-    return s.replace('.', ',');
-  };
-  var state = { mode: 0, ra: 7, rb: 25, rc: 5, running: true, animT: 0 };
-  var lab = null;
-  var parts = { ready: false, groups: [], label: {}, label2: {} };
-  var graph = null;
-  var MODES = ["Mg","Ca"];
-  var COLORS = [0x94a3b8, 0x22c55e];
-
-  function makeGraph(id, draw) {
-    var canvas = $(id);
-    if (!canvas) return null;
-    var wrap = canvas.parentElement;
-    var g = { w: 0, h: 0, dpr: 1 };
-    function size() {
-      g.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      g.w = wrap.clientWidth || 480;
-      g.h = wrap.clientHeight || 260;
-      canvas.width = Math.round(g.w * g.dpr);
-      canvas.height = Math.round(g.h * g.dpr);
+  if (!window.Chem9) return;
+  Chem9.run({
+  "modes": [
+    {
+      "name": "Mg",
+      "eq": "Mg + 2HCl → MgCl₂ + H₂↑",
+      "kind": "metal",
+      "type": "lim2",
+      "aM": 24,
+      "aCoeff": 1,
+      "bM": 36.5,
+      "bCoeff": 2,
+      "outIsVol": true,
+      "outCoeff": 1,
+      "aName": "Mg",
+      "bName": "HCl",
+      "color": 0x94a3b8,
+      "solColor": 0xe2e8f0,
+      "gasColor": 0xe0f2fe,
+      "info": {
+        "formula": "Mg",
+        "M": 24,
+        "density": 1.74,
+        "valence": "II",
+        "sol": "металл",
+        "activity": "активный, горит",
+        "ions": "Mg²⁺"
+      },
+      "sliders": [
+        {
+          "lab": "Масса Mg, г",
+          "min": 0.5,
+          "max": 12,
+          "step": 0.5,
+          "val": 2.4,
+          "unit": "г"
+        },
+        {
+          "lab": "Масса HCl, г",
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "val": 7.3,
+          "unit": "г"
+        }
+      ]
+    },
+    {
+      "name": "Ca",
+      "eq": "Ca + 2H₂O → Ca(OH)₂ + H₂↑",
+      "kind": "metal",
+      "type": "lim2",
+      "aM": 40,
+      "aCoeff": 1,
+      "bM": 18,
+      "bCoeff": 2,
+      "outIsVol": true,
+      "outCoeff": 1,
+      "aName": "Ca",
+      "bName": "H₂O",
+      "color": 0x22c55e,
+      "solColor": 0x86efac,
+      "gasColor": 0xe0f2fe,
+      "info": {
+        "formula": "Ca",
+        "M": 40,
+        "density": 1.55,
+        "valence": "II",
+        "sol": "металл",
+        "activity": "с водой при комнатной t",
+        "ions": "Ca²⁺"
+      },
+      "sliders": [
+        {
+          "lab": "Масса Ca, г",
+          "min": 0.5,
+          "max": 12,
+          "step": 0.5,
+          "val": 4,
+          "unit": "г"
+        },
+        {
+          "lab": "Масса H₂O, г",
+          "min": 5,
+          "max": 40,
+          "step": 1,
+          "val": 18,
+          "unit": "г"
+        }
+      ]
     }
-    g.redraw = function () {
-      if (!g.w) return;
-      var ctx = canvas.getContext('2d');
-      ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
-      ctx.clearRect(0, 0, g.w, g.h);
-      var c = {
-        text: getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#475569',
-        strong: getComputedStyle(document.body).getPropertyValue('--text-main').trim() || '#0f172a',
-        line: getComputedStyle(document.body).getPropertyValue('--border-color').trim() || '#e2e8f0',
-        surface: getComputedStyle(document.body).getPropertyValue('--bg-surface').trim() || '#ffffff',
-        accent: getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4f46e5'
-      };
-      try { draw(ctx, g.w, g.h, c); } catch (err) {}
-    };
-    size(); g.redraw();
-    if (window.ResizeObserver) new ResizeObserver(function () { size(); g.redraw(); }).observe(wrap);
-    window.addEventListener('resize', function () { size(); g.redraw(); });
-    if (window.MutationObserver) new MutationObserver(function () { g.redraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    return g;
-  }
-
-  function frame(ctx, w, h, o) {
-    var c = o.c, padL = 56, padR = 16, padT = 20, padB = 36;
-    var plotW = w - padL - padR, plotH = h - padT - padB;
-    var xMin = o.xMin, xMax = o.xMax, yMin = o.yMin, yMax = o.yMax;
-    var xStep = o.xStep || 1, yStep = o.yStep || 2;
-    var xTicks = Math.max(1, Math.floor((xMax - xMin) / xStep + 1e-9));
-    var yTicks = Math.max(1, Math.floor((yMax - yMin) / yStep + 1e-9));
-    var xOf = function (v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; };
-    var yOf = function (v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; };
-    var xFmt = o.xFmt || function (v) { return fmt(v, 0); };
-    var yFmt = o.yFmt || function (v) { return fmt(v, 0); };
-    var i, val, x, y;
-    ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-    ctx.lineWidth = 1;
-    for (i = 0; i <= yTicks; i++) {
-      val = yMin + i * yStep; y = yOf(val);
-      ctx.strokeStyle = c.line; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-      ctx.fillStyle = c.text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      ctx.fillText(yFmt(val), padL - 8, y);
-    }
-    for (i = 0; i <= xTicks; i++) {
-      val = xMin + i * xStep; x = xOf(val);
-      ctx.strokeStyle = c.line; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-      ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText(xFmt(val), x, padT + plotH + 8);
-    }
-    ctx.strokeStyle = c.text; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
-    ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(o.xLabel || '', padL + plotW / 2, h - 2);
-    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText(o.yLabel || '', padL + plotW, 2);
-    return { xOf: xOf, yOf: yOf, padL: padL, plotW: plotW, plotH: plotH, yMin: yMin, yMax: yMax };
-  }
-
-  function setLabel(lab, holder, text, x, y, z, h) {
-    if (!lab) return;
-    if (holder.obj) lab.remove(holder.obj);
-    holder.text = text;
-    holder.obj = lab.addLabel(text, { x: x, y: y, z: z, height: h || 0.28 });
-  }
-
-  function clearGroups() {
-    if (!lab) return;
-    for (var i = 0; i < parts.groups.length; i++) lab.remove(parts.groups[i].g);
-    parts.groups = [];
-  }
-
-  function addSphereCluster(n, color, cx, cy, cz) {
-    var THREE = lab.THREE;
-    var group = new THREE.Group();
-    lab.scene.add(group);
-    group.position.set(cx, cy, cz);
-    var cols = Math.ceil(Math.sqrt(n));
-    var i = 0;
-    for (var a = 0; a < cols; a++) {
-      for (var b = 0; b < cols; b++) {
-        if (i >= n) break;
-        lab.addSphere({ radius: 0.22, color: color, x: (a - cols/2)*0.55, y: 0, z: (b - cols/2)*0.55, parent: group });
-        i++;
-      }
-    }
-    parts.groups.push({ g: group, base: [cx, cy, cz], phase: Math.random()*6, speed: 0.6 + (parts.groups.length % 4)*0.15 });
-    return group;
-  }
-
-  function rebuild() {
-    if (!lab || !parts.ready) return;
-    clearGroups();
-    var mode = state.mode;
-    var color = COLORS[mode % COLORS.length];
-    var n = Math.max(1, Math.min(40, state.ra));
-    addSphereCluster(n, color, -1.6, 1.0, 0);
-    var color2 = COLORS[(mode+1) % COLORS.length];
-    addSphereCluster(Math.max(1, Math.round(state.rb)), color2, 1.6, 1.0, 0);
-    animate();
-  }
-
-  function animate() {
-    if (!lab || !parts.ready) return;
-    for (var i = 0; i < parts.groups.length; i++) {
-      var it = parts.groups[i];
-      it.g.position.y = it.base[1] + 0.12 * Math.sin(state.animT * 1.6 + it.phase);
-      it.g.rotation.y = state.animT * it.speed + it.phase;
-    }
-  }
-
-  function updateScene() {
-    if (!lab || !parts.ready) return;
-    rebuild();
-    var text = MODES[state.mode] || '—';
-    setLabel(lab, parts.label, text, 0, 2.6, 0, 0.3);
-    setLabel(lab, parts.label2, 'n = ' + fmt(state.ra, 0), 0, 2.2, 0, 0.26);
-  }
-
-  function drawGraph(ctx, w, h, c) {
-    var items = [];
-    var yMax = 1;
-    for (var i = 0; i < MODES.length; i++) {
-      items.push({ cat: (MODES[i]||'').slice(0,10), v: (i === state.mode) ? state.ra : Math.round(state.ra * (0.4 + i*0.2)), color: COLORS[i % COLORS.length] });
-      yMax = Math.max(yMax, items[i].v);
-    }
-    yMax = Math.ceil(yMax * 1.2) || 1;
-    var g = frame(ctx, w, h, { c: c, xMin: 0, xMax: items.length, xStep: 1, yMin: 0, yMax: yMax, yStep: Math.max(1, Math.round(yMax/5)), xFmt: function(){return '';}, xLabel: 'режим', yLabel: 'значение' });
-    if (g.plotW <= 10) return;
-    var slot = g.plotW / items.length, bw = slot * 0.55, i, cx, top, base;
-    ctx.font = '11px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-    for (i = 0; i < items.length; i++) {
-      cx = g.padL + slot * (i + 0.5);
-      top = g.yOf(Math.min(yMax, items[i].v));
-      base = g.yOf(0);
-      ctx.fillStyle = '#' + ('000000' + items[i].color.toString(16)).slice(-6);
-      ctx.fillRect(cx - bw / 2, top, bw, base - top);
-      ctx.fillStyle = c.strong; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(fmt(items[i].v, 0), cx, top - 4);
-      ctx.textBaseline = 'top';
-      ctx.fillText(items[i].cat, cx, base + 6);
-    }
-  }
-
-  function update() {
-    if ($('rAOut')) $('rAOut').textContent = fmt(state.ra, 0);
-    if ($('rBOut')) $('rBOut').textContent = fmt(state.rb, 0);
-    if ($('lvMode')) $('lvMode').textContent = MODES[state.mode] || '—';
-    if ($('lvA')) $('lvA').textContent = 'Параметр A = ' + fmt(state.ra, 0);
-    if ($('lvB')) $('lvB').textContent = 'Параметр B = ' + fmt(state.rb, 0);
-    if ($('lvResult')) $('lvResult').textContent = 'Результат: ' + fmt(state.ra * state.rb, 0);
-    if ($('lvEq')) $('lvEq').textContent = "Ca + 2H2O → Ca(OH)2 + H2";
-    state.animT = 0;
-    updateScene();
-    if (graph) graph.redraw();
-  }
-
-  function buildScene() {
-    var stage = $('scene3d');
-    if (!stage || !window.Physics3D) return;
-    lab = window.Physics3D.create(stage, { radius: 9, theta: 0.5, phi: 1.0, target: [0, 1.0, 0] });
-    if (!lab) return;
-    parts.ready = true;
-    lab.onFrame(function (dt) {
-      if (!state.running) return;
-      state.animT += dt;
-      animate();
-      var tEl = $('animTime');
-      if (tEl) tEl.textContent = 't = ' + fmt(state.animT, 1) + ' с';
-    });
-    updateScene();
-  }
-
-  function init() {
-    graph = makeGraph('graph1', drawGraph);
-    var sel = $('selMode');
-    if (sel) sel.addEventListener('change', function () { state.mode = Number(sel.selectedIndex); update(); });
-    var ra = $('rA');
-    if (ra) ra.addEventListener('input', function () { state.ra = Number(ra.value); update(); });
-    var rb = $('rB');
-    if (rb) rb.addEventListener('input', function () { state.rb = Number(rb.value); update(); });
-    var rc = $('rC');
-    if (rc) rc.addEventListener('input', function () { state.rc = Number(rc.value); update(); });
-    buildScene();
-    var btn = $('animToggle');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        state.running = !state.running;
-        btn.textContent = state.running ? 'Пауза' : 'Старт';
-        btn.setAttribute('aria-pressed', state.running ? 'true' : 'false');
-      });
-    }
-    var sb = $('solutionToggle'), body = $('solutionBody');
-    if (sb && body) {
-      sb.addEventListener('click', function () {
-        var open = body.classList.toggle('is-open');
-        sb.setAttribute('aria-expanded', open ? 'true' : 'false');
-        sb.textContent = open ? 'Скрыть решение' : 'Показать решение';
-      });
-    }
-    update();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  ]
+});
 })();

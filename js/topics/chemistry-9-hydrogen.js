@@ -1,7 +1,6 @@
 /* Химия 9 — Водород (§14). Реальная интерактивная тема: получение, горение, восстановление CuO. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
   var fmt = function (v, d) {
     if (!isFinite(v)) return '—';
     d = d == null ? 2 : d;
@@ -44,36 +43,7 @@
   ];
 
   function makeGraph(id, draw) {
-    var canvas = $(id);
-    if (!canvas) return null;
-    var wrap = canvas.parentElement;
-    var g = { w: 0, h: 0, dpr: 1 };
-    function size() {
-      g.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      g.w = wrap.clientWidth || 480;
-      g.h = wrap.clientHeight || 260;
-      canvas.width = Math.round(g.w * g.dpr);
-      canvas.height = Math.round(g.h * g.dpr);
-    }
-    g.redraw = function () {
-      if (!g.w) return;
-      var ctx = canvas.getContext('2d');
-      ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
-      ctx.clearRect(0, 0, g.w, g.h);
-      var c = {
-        text: getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#475569',
-        strong: getComputedStyle(document.body).getPropertyValue('--text-main').trim() || '#0f172a',
-        line: getComputedStyle(document.body).getPropertyValue('--border-color').trim() || '#e2e8f0',
-        surface: getComputedStyle(document.body).getPropertyValue('--bg-surface').trim() || '#ffffff',
-        accent: getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4f46e5'
-      };
-      try { draw(ctx, g.w, g.h, c); } catch (err) { /* не ломаем страницу */ }
-    };
-    size(); g.redraw();
-    if (window.ResizeObserver) new ResizeObserver(function () { size(); g.redraw(); }).observe(wrap);
-    window.addEventListener('resize', function () { size(); g.redraw(); });
-    if (window.MutationObserver) new MutationObserver(function () { g.redraw(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    return g;
+    return C9.makeGraph(id, draw);
   }
 
   function frame(ctx, w, h, o) {
@@ -85,8 +55,8 @@
     var yTicks = Math.max(1, Math.floor((yMax - yMin) / yStep + 1e-9));
     var xOf = function (v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; };
     var yOf = function (v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; };
-    var xFmt = o.xFmt || function (v) { return fmt(v, 0); };
-    var yFmt = o.yFmt || function (v) { return fmt(v, 0); };
+    var xFmt = o.xFmt || function (v) { return C9.fmt(v, 0); };
+    var yFmt = o.yFmt || function (v) { return C9.fmt(v, 0); };
     var i, val, x, y;
     ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
     ctx.lineWidth = 1;
@@ -111,13 +81,6 @@
     return { xOf: xOf, yOf: yOf, xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax, padL: padL, padR: padR, padT: padT, padB: padB, plotW: plotW, plotH: plotH };
   }
 
-  function setLabel(lab, holder, text, x, y, z, h) {
-    if (!lab) return;
-    if (holder.obj) lab.remove(holder.obj);
-    holder.text = text;
-    holder.obj = lab.addLabel(text, { x: x, y: y, z: z, height: h || 0.26 });
-  }
-
   function niceMax(v) {
     if (!isFinite(v) || v <= 0) return 1;
     var p = Math.pow(10, Math.floor(Math.log10(v)));
@@ -135,8 +98,8 @@
       return {
         n: nH2,
         lim: (nZn <= nHCl / 2) ? 'цинк в недостатке' : 'HCl в недостатке',
-        out: 'V(H₂) = ' + fmt(nH2 * Vm, 2) + ' л',
-        detail: 'n(Zn) = ' + fmt(nZn, 3) + ' моль; n(HCl) = ' + fmt(nHCl, 3) + ' моль'
+        out: 'V(H₂) = ' + C9.fmt(nH2 * Vm, 2) + ' л',
+        detail: 'n(Zn) = ' + C9.fmt(nZn, 3) + ' моль; n(HCl) = ' + C9.fmt(nHCl, 3) + ' моль'
       };
     }
     if (mode === 1) {                                   // 2H2 + O2 -> 2H2O
@@ -145,8 +108,8 @@
       return {
         n: nW,
         lim: (vH2 <= 2 * vO2) ? 'водород в недостатке' : 'кислород в недостатке',
-        out: 'm(H₂O) = ' + fmt(nW * M.H2O, 2) + ' г; Q = ' + fmt(nW * Q_H2, 0) + ' кДж',
-        detail: 'n(H₂) = ' + fmt(vH2, 3) + ' моль; n(O₂) = ' + fmt(vO2, 3) + ' моль'
+        out: 'm(H₂O) = ' + C9.fmt(nW * M.H2O, 2) + ' г; Q = ' + C9.fmt(nW * Q_H2, 0) + ' кДж',
+        detail: 'n(H₂) = ' + C9.fmt(vH2, 3) + ' моль; n(O₂) = ' + C9.fmt(vO2, 3) + ' моль'
       };
     }
     var nCuO = state.ra / M.CuO, nH2 = state.rb / M.H2;  // H2 + CuO -> Cu + H2O
@@ -154,8 +117,8 @@
     return {
       n: nCu,
       lim: (nCuO <= nH2) ? 'CuO в недостатке' : 'водород в недостатке',
-      out: 'm(Cu) = ' + fmt(nCu * M.Cu, 2) + ' г',
-      detail: 'n(CuO) = ' + fmt(nCuO, 3) + ' моль; n(H₂) = ' + fmt(nH2, 3) + ' моль'
+      out: 'm(Cu) = ' + C9.fmt(nCu * M.Cu, 2) + ' г',
+      detail: 'n(CuO) = ' + C9.fmt(nCuO, 3) + ' моль; n(H₂) = ' + C9.fmt(nH2, 3) + ' моль'
     };
   }
 
@@ -192,14 +155,14 @@
 
   function update() {
     var p = PARAMS[state.mode];
-    if ($('rAOut')) $('rAOut').textContent = fmt(state[p[0].key], 2) + ' ' + p[0].unit;
-    if ($('rBOut')) $('rBOut').textContent = fmt(state[p[1].key], 2) + ' ' + p[1].unit;
-    if ($('lvMode')) $('lvMode').textContent = MODES[state.mode];
-    if ($('lvA')) $('lvA').textContent = p[0].lab + ': ' + fmt(state[p[0].key], 2) + ' ' + p[0].unit;
-    if ($('lvB')) $('lvB').textContent = p[1].lab + ': ' + fmt(state[p[1].key], 2) + ' ' + p[1].unit;
+    if (C9.$('rAOut')) C9.$('rAOut').textContent = C9.fmt(state[p[0].key], 2) + ' ' + p[0].unit;
+    if (C9.$('rBOut')) C9.$('rBOut').textContent = C9.fmt(state[p[1].key], 2) + ' ' + p[1].unit;
+    if (C9.$('lvMode')) C9.$('lvMode').textContent = MODES[state.mode];
+    if (C9.$('lvA')) C9.$('lvA').textContent = p[0].lab + ': ' + C9.fmt(state[p[0].key], 2) + ' ' + p[0].unit;
+    if (C9.$('lvB')) C9.$('lvB').textContent = p[1].lab + ': ' + C9.fmt(state[p[1].key], 2) + ' ' + p[1].unit;
     var s = stoich();
-    if ($('lvResult')) $('lvResult').textContent = s.out + '  (' + s.lim + ')';
-    if ($('lvEq')) $('lvEq').textContent = EQ[state.mode] + '   [' + s.detail + ']';
+    if (C9.$('lvResult')) C9.$('lvResult').textContent = s.out + '  (' + s.lim + ')';
+    if (C9.$('lvEq')) C9.$('lvEq').textContent = EQ[state.mode] + '   [' + s.detail + ']';
     state.animT = 0;
     updateScene();
     if (graph) graph.redraw();
@@ -212,16 +175,16 @@
       var labId = i === 0 ? 'labA' : 'labB';
       var inId = i === 0 ? 'rA' : 'rB';
       var outId = i === 0 ? 'rAOut' : 'rBOut';
-      var la = $(labId), inp = $(inId), out = $(outId);
+      var la = C9.$(labId), inp = C9.$(inId), out = C9.$(outId);
       if (la) la.textContent = cfg.lab;
       if (inp) { inp.min = cfg.min; inp.max = cfg.max; inp.step = cfg.step; inp.value = cfg.val; inp.setAttribute('aria-label', cfg.lab); }
       state[cfg.key] = cfg.val;
-      if (out) out.textContent = fmt(cfg.val, 2) + ' ' + cfg.unit;
+      if (out) out.textContent = C9.fmt(cfg.val, 2) + ' ' + cfg.unit;
     }
   }
 
   function buildScene() {
-    var stage = $('scene3d');
+    var stage = C9.$('scene3d');
     if (!stage || !window.Physics3D) return;
     lab = window.Physics3D.create(stage, { radius: 9, theta: 0.5, phi: 1.0, target: [0, 1.1, 0] });
     if (!lab) return;
@@ -261,8 +224,8 @@
       if (!state.running) return;
       state.animT += dt;
       animate();
-      var tEl = $('animTime');
-      if (tEl) tEl.textContent = 't = ' + fmt(state.animT, 1) + ' с';
+      var tEl = C9.$('animTime');
+      if (tEl) tEl.textContent = 't = ' + C9.fmt(state.animT, 1) + ' с';
     });
     updateScene();
   }
@@ -309,21 +272,21 @@
     if (parts.flame) parts.flame.visible = mode === 1;
     if (parts.tube) parts.tube.visible = mode !== 1;
     animate();
-    setLabel(lab, parts.label, MODES[mode], 0, 3.4, 0, 0.3);
-    setLabel(lab, parts.label2, stoich().out, 0, 3.05, 0, 0.24);
+    C9.setLabel(lab, parts.label, MODES[mode], 0, 3.4, 0, 0.3);
+    C9.setLabel(lab, parts.label2, stoich().out, 0, 3.05, 0, 0.24);
   }
 
   function init() {
     graph = makeGraph('graph1', drawGraph);
-    var sel = $('selMode');
+    var sel = C9.$('selMode');
     if (sel) sel.addEventListener('change', function () { state.mode = Number(sel.selectedIndex); applyParams(); update(); });
-    var ra = $('rA');
+    var ra = C9.$('rA');
     if (ra) ra.addEventListener('input', function () { state[PARAMS[state.mode][0].key] = Number(ra.value); update(); });
-    var rb = $('rB');
+    var rb = C9.$('rB');
     if (rb) rb.addEventListener('input', function () { state[PARAMS[state.mode][1].key] = Number(rb.value); update(); });
     applyParams();
     buildScene();
-    var btn = $('animToggle');
+    var btn = C9.$('animToggle');
     if (btn) {
       btn.addEventListener('click', function () {
         state.running = !state.running;
@@ -331,7 +294,7 @@
         btn.setAttribute('aria-pressed', state.running ? 'true' : 'false');
       });
     }
-    var sb = $('solutionToggle'), body = $('solutionBody');
+    var sb = C9.$('solutionToggle'), body = C9.$('solutionBody');
     if (sb && body) {
       sb.addEventListener('click', function () {
         var open = body.classList.toggle('is-open');
